@@ -1,31 +1,31 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Base
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Core\Base;
 
+use ReflectionClass;
+
 /**
- * @SuppressWarnings(PHPMD.MissingImport)
+ * Base class for enums whose values are the class constants.
  */
 abstract class EnumerableConstants
 {
     /**
      * @return array
-     *
-     * @throws \ReflectionException
      */
-    public static function enum()
+    public static function enum(): array
     {
-        $ref = new \ReflectionClass(new static());
+        $ref = new ReflectionClass(new static());
 
         return $ref->getConstants();
     }
@@ -33,11 +33,9 @@ abstract class EnumerableConstants
     /**
      * @param mixed $value
      *
-     * @return mixed
-     *
-     * @throws \ReflectionException
+     * @return string|null
      */
-    public static function constantNameByValue($value)
+    public static function constantNameByValue($value): ?string
     {
         foreach (self::enum() as $name => $val) {
             if ($val === $value) {
@@ -52,13 +50,11 @@ abstract class EnumerableConstants
      * @param string $name
      *
      * @return mixed|null
-     *
-     * @throws \ReflectionException
      */
-    public static function valueOf($name)
+    public static function valueOf(string $name)
     {
         $enums = self::enum();
 
-        return array_key_exists($name, $enums) ? $enums[$name] : null;
+        return $enums[$name] ?? null;
     }
 }

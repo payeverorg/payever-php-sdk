@@ -19,7 +19,7 @@ class CancelItemsPaymentRequestTest extends AbstractRequestEntityTestCase
                 'name' => 'Item 1',
                 'identifier' => 'product1',
                 'price' => 123.1,
-                'quantity' => 1,
+                'quantity' => 1.0,
             ],
         ],
     );

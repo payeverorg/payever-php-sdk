@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  ResponseEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -22,26 +22,19 @@ use Payever\Sdk\Payments\Http\ResponseEntity\Result\ListPaymentOptionsResult;
  *
  * @method ListPaymentOptionsCall           getCall()
  * @method array|ListPaymentOptionsResult[] getResult()
+ * @method $this                            setCall(ListPaymentOptionsCall|array|object|null $call)
+ * @method $this                            setResult(ListPaymentOptionsResult[]|array|null $result)
  */
 class ListPaymentOptionsResponse extends ResponseEntity
 {
     /**
      * {@inheritdoc}
      */
-    public function setCall($call)
+    protected function getFieldTypes(): array
     {
-        $this->call = new ListPaymentOptionsCall($call);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function setResult($result)
-    {
-        $this->result = [];
-
-        foreach ($result as $item) {
-            $this->result[] = new ListPaymentOptionsResult($item);
-        }
+        return array_merge(parent::getFieldTypes(), [
+            'call' => ListPaymentOptionsCall::class,
+            'result' => [ListPaymentOptionsResult::class, []],
+        ]);
     }
 }

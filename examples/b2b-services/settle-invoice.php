@@ -10,9 +10,9 @@ use Payever\Sdk\Payments\Http\ResponseEntity\PaymentResponse;
 
 try {
     /* Initialize the payever API library. */
-    require_once '../bootstrap.php';
+    require_once __DIR__ . '/../bootstrap.php';
 
-    $b2bApiClient = new B2BApiClient($clientConfiguration);
+    $b2bApiClient = new B2BApiClient($connection);
 
     $paymentId = '--PAYMENT-ID--';
 

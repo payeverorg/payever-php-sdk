@@ -62,4 +62,12 @@ class ListPaymentOptionsVariantsResultTest extends AbstractMessageEntityTestCase
     {
         return new ListPaymentOptionsVariantsResult();
     }
+
+    public function testNullVariantsAreIgnored()
+    {
+        $result = new ListPaymentOptionsVariantsResult(json_decode('{"id":"stub","variants":null}'));
+
+        $this->assertSame([], $result->getVariants());
+        $this->assertSame('stub', $result->getId());
+    }
 }

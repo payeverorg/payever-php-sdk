@@ -13,9 +13,9 @@ use Payever\Sdk\Payments\POSApiClient;
 
 try {
     /* Initialize the payever API library. */
-    require_once '../bootstrap.php';
+    require_once __DIR__ . '/../bootstrap.php';
 
-    $posApiClients = new POSApiClient($clientConfiguration);
+    $posApiClients = new POSApiClient($connection);
 
     $paymentId = 'some-pos-payment-id';
 

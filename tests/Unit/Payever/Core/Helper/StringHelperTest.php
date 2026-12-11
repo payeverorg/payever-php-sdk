@@ -45,7 +45,7 @@ class StringHelperTest extends TestCase
     /**
      * @param string $in
      * @param string $out
-     * @param bool $ucFirst
+     * @param bool   $ucFirst
      *
      * @dataProvider camelizeCasesDataProvider
      *
@@ -79,7 +79,7 @@ class StringHelperTest extends TestCase
     /**
      * @param string $in
      * @param string $out
-     * @param bool $exception
+     * @param bool   $exception
      *
      * @throws \Exception
      *
@@ -110,6 +110,26 @@ class StringHelperTest extends TestCase
             array(false, false),
             array(true, true),
         );
+    }
+
+    /**
+     * @see \Payever\Sdk\Core\Helper\StringHelper::jsonEncode()
+     */
+    public function testJsonEncode()
+    {
+        $this->assertEquals('{"a":[1,"b"]}', StringHelper::jsonEncode(array('a' => array(1, 'b'))));
+        $this->assertEquals('null', StringHelper::jsonEncode(null));
+    }
+
+    /**
+     * @see \Payever\Sdk\Core\Helper\StringHelper::jsonEncode()
+     */
+    public function testJsonEncodeThrowsOnMalformedUtf8()
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('JSON Encode Error: Malformed UTF-8');
+
+        StringHelper::jsonEncode(array('name' => "sku-\xE4"));
     }
 
     /**

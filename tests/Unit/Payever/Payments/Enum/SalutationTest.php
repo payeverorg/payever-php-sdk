@@ -12,26 +12,20 @@ use PHPUnit\Framework\TestCase;
  */
 class SalutationTest extends TestCase
 {
-    /**
-     * @see \Payever\Sdk\Payments\Enum\Salutation::getList()
-     */
-    public function testGetList()
+    public function testEnum()
     {
-        $this->assertEquals(
-            $this->collectConstants('Payever\Sdk\Payments\Enum\Salutation'),
+        $this->assertSame(
+            [
+                'SALUTATION_MR' => 'SALUTATION_MR',
+                'SALUTATION_MS' => 'SALUTATION_MS',
+            ],
             Salutation::enum()
         );
     }
 
-    /**
-     * @return array
-     *
-     * @throws \ReflectionException
-     */
-    private function collectConstants($className)
+    public function testValueOf()
     {
-        $reflection = new \ReflectionClass($className);
-
-        return $reflection->getConstants();
+        $this->assertSame('SALUTATION_MS', Salutation::valueOf('SALUTATION_MS'));
+        $this->assertNull(Salutation::valueOf('SALUTATION_MRS'));
     }
 }

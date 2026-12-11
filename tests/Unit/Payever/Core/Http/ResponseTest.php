@@ -48,7 +48,7 @@ class ResponseTest extends TestCase
 
     /**
      * @param string $json
-     * @param bool $positive
+     * @param bool   $positive
      *
      * @see \Payever\Sdk\Core\Http\Response::isSuccessful()
      *
@@ -68,7 +68,7 @@ class ResponseTest extends TestCase
 
     /**
      * @param string $json
-     * @param bool $positive
+     * @param bool   $positive
      *
      * @see \Payever\Sdk\Core\Http\Response::isFailed()
      *

@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Base
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -14,100 +14,87 @@
 namespace Payever\Sdk\Core\Base;
 
 use Payever\Sdk\Core\Exception\ConfigurationException;
-use Psr\Log\LoggerInterface;
 
 /**
  * Interface describes functions of ClientConfiguration
  */
 interface ClientConfigurationInterface
 {
-    const API_MODE_LIVE = 'live';
+    public const API_MODE_LIVE = 'live';
 
-    const API_MODE_SANDBOX = 'sandbox';
+    public const API_MODE_SANDBOX = 'sandbox';
 
-    const API_VERSION_DEFAULT = '';
-
-    const API_VERSION_2 = '/v2';
+    /**
+     * @return string
+     */
+    public function getApiMode(): string;
 
     /**
      * Returns Client ID
      *
-     * @return string
+     * @return string|null
      */
-    public function getClientId();
+    public function getClientId(): ?string;
 
     /**
      * Returns Client Secret
      *
-     * @return string
+     * @return string|null
      */
-    public function getClientSecret();
+    public function getClientSecret(): ?string;
 
     /**
      * Returns Business UUID
      *
-     * @return string
+     * @return string|null
      */
-    public function getBusinessUuid();
-
-    /**
-     * @return string
-     */
-    public function getApiMode();
-
-    /**
-     * @return string
-     */
-    public function getApiVersion();
-
-    /**
-     * @return string
-     */
-    public function getPluginVersion();
+    public function getBusinessUuid(): ?string;
 
     /**
      * Returns Channel Set
      *
      * @return string
      */
-    public function getChannelSet();
+    public function getChannelSet(): string;
 
     /**
-     * @internal
-     *
      * Returns custom sandbox API URL
      *
-     * @return string
-     */
-    public function getCustomSandboxUrl();
-
-    /**
      * @internal
      *
+     * @return string|null
+     */
+    public function getCustomSandboxUrl(): ?string;
+
+    /**
      * Returns custom live API URL
      *
-     * @return string
+     * @internal
+     *
+     * @return string|null
      */
-    public function getCustomLiveUrl();
+    public function getCustomLiveUrl(): ?string;
+
+    /**
+     * Returns the version of the plugin that uses the SDK, e.g. for APM metadata.
+     *
+     * @return string Empty if not set.
+     */
+    public function getPluginVersion(): string;
 
     /**
      * Returns Configuration Hash
      *
      * @return string
      */
-    public function getHash();
-
-    /**
-     * @return LoggerInterface
-     */
-    public function getLogger();
+    public function getHash(): string;
 
     /**
      * Returns if Configuration is loaded successfully
      *
      * @return bool
      */
-    public function isLoaded();
+    public function isLoaded(): bool;
 
     /**
      * Throws exception when not loaded
@@ -116,5 +103,5 @@ interface ClientConfigurationInterface
      *
      * @return void
      */
-    public function assertLoaded();
+    public function assertLoaded(): void;
 }

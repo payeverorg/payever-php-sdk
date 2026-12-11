@@ -1,19 +1,18 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  ResponseEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Payments\Http\ResponseEntity;
 
-use Payever\Sdk\Core\Helper\StringHelper;
 use Payever\Sdk\Core\Http\MessageEntity\ResponseEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\PaymentSettingsAddressEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\PaymentSettingsLanguagesEntity;
@@ -21,18 +20,18 @@ use Payever\Sdk\Payments\Http\MessageEntity\PaymentSettingsLanguagesEntity;
 /**
  * This class represents Payment Settings ResponseInterface Entity
  *
- * @method string  getName()
- * @method $this   setName(string $name)
- * @method string  getType()
- * @method $this   setType(string $type)
- * @method boolean getB2bSearch()
- * @method $this   setB2bSearch(boolean $b2bSearch)
+ * @method string                           getName()
+ * @method $this                            setName(string $name)
+ * @method string                           getType()
+ * @method $this                            setType(string $type)
+ * @method bool|null                        getB2bSearch()
+ * @method $this                            setB2bSearch(bool $b2bSearch)
  * @method PaymentSettingsLanguagesEntity[] getLanguages()
- * @method boolean getTestingMode()
- * @method $this   setTestingMode(boolean $testingMode)
- * @method boolean getCompanyAddress()
- *
- * @SuppressWarnings(PHPMD.StaticAccess)
+ * @method bool|null                        getTestingMode()
+ * @method $this                            setTestingMode(bool $testingMode)
+ * @method PaymentSettingsAddressEntity      getCompanyAddress()
+ * @method $this                            setLanguages(array $languages)
+ * @method $this                            setCompanyAddress(PaymentSettingsAddressEntity|array $companyAddress)
  */
 class PaymentSettingsResponse extends ResponseEntity
 {
@@ -42,53 +41,26 @@ class PaymentSettingsResponse extends ResponseEntity
     /** @var string $type */
     protected $type;
 
-    /** @var boolean $b2bSearch */
+    /** @var bool $b2bSearch */
     protected $b2bSearch;
 
-    /** @var array $languages */
+    /** @var PaymentSettingsLanguagesEntity[] $languages */
     protected $languages;
 
-    /** @var boolean $testingMode */
+    /** @var bool $testingMode */
     protected $testingMode;
 
-    /** @var PaymentSettingsAddressEntity $companyAddress */
+    /** @var PaymentSettingsAddressEntity|null $companyAddress */
     protected $companyAddress;
 
     /**
-     * Sets Company address
-     *
-     * @param PaymentSettingsAddressEntity $companyAddress
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setCompanyAddress($companyAddress)
+    protected function getFieldTypes(): array
     {
-        $this->companyAddress = new PaymentSettingsAddressEntity($companyAddress);
-
-        return $this;
-    }
-
-    /**
-     * Sets Languages
-     *
-     * @param array|string $languages
-     *
-     * @return $this
-     *
-     * @throws \Exception
-     */
-    public function setLanguages($languages)
-    {
-        if (is_string($languages)) {
-            $languages = StringHelper::jsonDecode($languages);
-        }
-
-        if ($languages && is_array($languages)) {
-            foreach ($languages as $language) {
-                $this->languages[] = new PaymentSettingsLanguagesEntity($language);
-            }
-        }
-
-        return $this;
+        return array_merge(parent::getFieldTypes(), [
+            'languages' => [PaymentSettingsLanguagesEntity::class, []],
+            'companyAddress' => PaymentSettingsAddressEntity::class,
+        ]);
     }
 }

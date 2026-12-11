@@ -12,26 +12,26 @@ use PHPUnit\Framework\TestCase;
  */
 class StatusTest extends TestCase
 {
-    /**
-     * @see \Payever\Sdk\Payments\Enum\Status::getList()
-     */
-    public function testGetList()
+    public function testEnum()
     {
-        $this->assertEquals(
-            $this->collectConstants('Payever\Sdk\Payments\Enum\Status'),
+        $this->assertSame(
+            [
+                'STATUS_NEW' => 'STATUS_NEW',
+                'STATUS_IN_PROCESS' => 'STATUS_IN_PROCESS',
+                'STATUS_ACCEPTED' => 'STATUS_ACCEPTED',
+                'STATUS_PAID' => 'STATUS_PAID',
+                'STATUS_DECLINED' => 'STATUS_DECLINED',
+                'STATUS_REFUNDED' => 'STATUS_REFUNDED',
+                'STATUS_FAILED' => 'STATUS_FAILED',
+                'STATUS_CANCELLED' => 'STATUS_CANCELLED',
+            ],
             Status::enum()
         );
     }
 
-    /**
-     * @return array
-     *
-     * @throws \ReflectionException
-     */
-    private function collectConstants($className)
+    public function testValueOf()
     {
-        $reflection = new \ReflectionClass($className);
-
-        return $reflection->getConstants();
+        $this->assertSame('STATUS_PAID', Status::valueOf('STATUS_PAID'));
+        $this->assertNull(Status::valueOf('STATUS_UNKNOWN'));
     }
 }

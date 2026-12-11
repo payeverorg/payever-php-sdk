@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  MessageEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -20,13 +20,14 @@ use Payever\Sdk\Core\Base\MessageEntity;
  *
  * @method string            getType()
  * @method string            getIdentifier()
- * @method float             getReference()
+ * @method string            getReference()
  * @method string            getDescription()
  * @method SplitAmountEntity getAmount()
  * @method $this             setType(string $value)
- * @method $this             setIdentifier(float $id)
+ * @method $this             setIdentifier(string $identifier)
  * @method $this             setReference(string $reference)
  * @method $this             setDescription(string $description)
+ * @method $this             setAmount(SplitAmountEntity|array|\stdClass $amount)
  */
 class SplitItemEntity extends MessageEntity
 {
@@ -46,26 +47,12 @@ class SplitItemEntity extends MessageEntity
     protected $amount;
 
     /**
-     * @param SplitAmountEntity|array $amount
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setAmount($amount)
+    protected function getFieldTypes(): array
     {
-        if (!$amount) {
-            return $this;
-        }
-
-        if (is_string($amount)) {
-            $amount = json_decode($amount);
-        }
-
-        if (!is_array($amount) && !is_object($amount)) {
-            return $this;
-        }
-
-        $this->amount = new SplitAmountEntity($amount);
-
-        return $this;
+        return [
+            'amount' => SplitAmountEntity::class,
+        ];
     }
 }

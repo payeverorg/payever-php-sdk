@@ -11,9 +11,9 @@ use Payever\Sdk\Payments\PaymentsApiClient;
 
 try {
     /* Initialize the payever API library. */
-    require_once '../bootstrap.php';
+    require_once __DIR__ . '/../bootstrap.php';
 
-    $paymentsApiClient = new PaymentsApiClient($clientConfiguration);
+    $paymentsApiClient = new PaymentsApiClient($connection);
 
     $paymentId = '--PAYMENT-ID--';
     $deliveryFee = 100;

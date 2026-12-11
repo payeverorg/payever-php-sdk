@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  MessageEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -14,12 +14,15 @@
 namespace Payever\Sdk\Payments\Http\MessageEntity\Payment;
 
 use Payever\Sdk\Core\Base\MessageEntity;
+use Payever\Sdk\Core\Enum\FieldType;
 
 /**
  * This class represents ShippingOptionDetails entity
  *
- * @method string                     getTimeslot()
- * @method PickupLocationEntity|array getPickupLocation()
+ * @method \DateTime|null       getTimeslot()
+ * @method PickupLocationEntity getPickupLocation()
+ * @method $this                setTimeslot(\DateTimeInterface|string|null $timeslot)
+ * @method $this                setPickupLocation(PickupLocationEntity|array|\stdClass $pickupLocation)
  */
 class ShippingOptionDetailsEntity extends MessageEntity
 {
@@ -30,44 +33,13 @@ class ShippingOptionDetailsEntity extends MessageEntity
     protected $pickupLocation;
 
     /**
-     * Sets Timeslot
-     *
-     * @param string $timeslot
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setTimeslot($timeslot)
+    protected function getFieldTypes(): array
     {
-        if ($timeslot) {
-            $this->timeslot = date_create($timeslot);
-        }
-
-        return $this;
-    }
-
-    /**
-     * Sets Pickup Location
-     *
-     * @param PickupLocationEntity|array $pickupLocation
-     *
-     * @return $this
-     */
-    public function setPickupLocation($pickupLocation)
-    {
-        if (!$pickupLocation) {
-            return $this;
-        }
-
-        if (is_string($pickupLocation)) {
-            $pickupLocation = json_decode($pickupLocation);
-        }
-
-        if (!is_array($pickupLocation) && !is_object($pickupLocation)) {
-            return $this;
-        }
-
-        $this->pickupLocation = new PickupLocationEntity($pickupLocation);
-
-        return $this;
+        return [
+            'timeslot' => FieldType::DATETIME,
+            'pickupLocation' => PickupLocationEntity::class,
+        ];
     }
 }

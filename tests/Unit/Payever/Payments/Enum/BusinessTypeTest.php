@@ -12,26 +12,16 @@ use PHPUnit\Framework\TestCase;
  */
 class BusinessTypeTest extends TestCase
 {
-    /**
-     * @see \Payever\Sdk\Payments\Enum\BusinessType::getList()
-     */
-    public function testGetList()
+    public function testEnum()
     {
-        $this->assertEquals(
-            $this->collectConstants('Payever\Sdk\Payments\Enum\BusinessType'),
-            BusinessType::enum()
-        );
+        $this->assertSame(['B2B' => 'b2b', 'B2C' => 'b2c', 'MIXED' => 'mixed'], BusinessType::enum());
     }
 
-    /**
-     * @return array
-     *
-     * @throws \ReflectionException
-     */
-    private function collectConstants($className)
+    public function testLookups()
     {
-        $reflection = new \ReflectionClass($className);
-
-        return $reflection->getConstants();
+        $this->assertSame('mixed', BusinessType::valueOf('MIXED'));
+        $this->assertNull(BusinessType::valueOf('UNKNOWN'));
+        $this->assertSame('B2C', BusinessType::constantNameByValue('b2c'));
+        $this->assertNull(BusinessType::constantNameByValue('B2C'), 'values are matched exactly');
     }
 }

@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  MessageEntity
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -14,27 +14,31 @@
 namespace Payever\Sdk\Core\Http\MessageEntity;
 
 use Payever\Sdk\Core\Base\MessageEntity;
+use Payever\Sdk\Core\Enum\FieldType;
 
 /**
  * This class represents Channel Set Entity
  *
- * @method int             getId()
- * @method string          getName()
- * @method string          getSlug()
- * @method bool            getConfigured()
- * @method \DateTime|false getCreatedAt()
- * @method \DateTime|false getUpdatedAt()
- * @method string          getDiscr()
- * @method $this           setId(string $id)
- * @method $this           setName(string $name)
- * @method $this           setSlug(string $slug)
- * @method $this           setDiscr(string $discr)
+ * @method string         getId()
+ * @method string         getName()
+ * @method string         getSlug()
+ * @method bool|null      getConfigured()
+ * @method \DateTime|null getCreatedAt()
+ * @method \DateTime|null getUpdatedAt()
+ * @method string         getDiscr()
+ * @method $this          setId(string $id)
+ * @method $this          setName(string $name)
+ * @method $this          setSlug(string $slug)
+ * @method $this          setConfigured(bool|string $configured)
+ * @method $this          setCreatedAt(\DateTimeInterface|string|null $createdAt)
+ * @method $this          setUpdatedAt(\DateTimeInterface|string|null $updatedAt)
+ * @method $this          setDiscr(string $discr)
  *
  * @SuppressWarnings(PHPMD.ShortVariable)
  */
 class ChannelSetEntity extends MessageEntity
 {
-    /** @var int $id */
+    /** @var string $id */
     protected $id;
 
     /** @var string $name */
@@ -46,58 +50,24 @@ class ChannelSetEntity extends MessageEntity
     /** @var bool $configured */
     protected $configured;
 
-    /** @var \DateTime|bool $createdAt */
+    /** @var \DateTime|null $createdAt */
     protected $createdAt;
 
-    /** @var \DateTime|bool $updatedAt */
+    /** @var \DateTime|null $updatedAt */
     protected $updatedAt;
 
     /** @var string $discr */
     protected $discr;
 
     /**
-     * Sets Configured
-     *
-     * @param string $configured
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setConfigured($configured)
+    protected function getFieldTypes(): array
     {
-        $this->configured = filter_var($configured, FILTER_VALIDATE_BOOLEAN);
-
-        return $this;
-    }
-
-    /**
-     * Sets Created At
-     *
-     * @param string $createdAt
-     *
-     * @return $this
-     */
-    public function setCreatedAt($createdAt)
-    {
-        if ($createdAt) {
-            $this->createdAt = date_create($createdAt);
-        }
-
-        return $this;
-    }
-
-    /**
-     * Sets Updated At
-     *
-     * @param string $updatedAt
-     *
-     * @return $this
-     */
-    public function setUpdatedAt($updatedAt)
-    {
-        if ($updatedAt) {
-            $this->updatedAt = date_create($updatedAt);
-        }
-
-        return $this;
+        return [
+            'configured' => FieldType::BOOL,
+            'createdAt' => FieldType::DATETIME,
+            'updatedAt' => FieldType::DATETIME,
+        ];
     }
 }

@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Authorization
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -15,11 +15,11 @@ namespace Payever\Sdk\Core\Authorization;
 
 use Payever\Sdk\Core\Base\OauthTokenInterface;
 use Payever\Sdk\Core\Helper\StringHelper;
+use UnexpectedValueException;
 
 /**
  * This class represents payever oAuth OauthToken
  *
- * @SuppressWarnings(PHPMD.MissingImport)
  * @SuppressWarnings(PHPMD.StaticAccess)
  */
 class OauthToken implements OauthTokenInterface
@@ -27,14 +27,14 @@ class OauthToken implements OauthTokenInterface
     /**
      * How long refresh_token should be considered valid (in seconds)
      */
-    const REFRESH_TOKEN_LIFETIME = 864000;
+    public const REFRESH_TOKEN_LIFETIME = 864000;
 
     /**
      * How long access_token should be considered valid (in seconds)
      *
      * This will save us from errors caused by heavy network latency and other delay factors
      */
-    const ACCESS_TOKEN_LIFETIME = 3540;
+    public const ACCESS_TOKEN_LIFETIME = 3540;
 
     /** @var string $accessToken */
     protected $accessToken;
@@ -70,15 +70,15 @@ class OauthToken implements OauthTokenInterface
     /**
      * {@inheritdoc}
      *
-     * @throws \Exception
+     * @throws UnexpectedValueException If the JSON string cannot be decoded.
      */
-    public function load($params)
+    public function load($params): OauthTokenInterface
     {
         if (is_string($params)) {
             $params = json_decode($params);
 
-            if (function_exists('json_last_error') && json_last_error() !== JSON_ERROR_NONE) {
-                throw new \Exception(json_last_error_msg(), json_last_error());
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                throw new UnexpectedValueException(json_last_error_msg(), json_last_error());
             }
         }
 
@@ -96,7 +96,7 @@ class OauthToken implements OauthTokenInterface
     /**
      * {@inheritdoc}
      */
-    public function getHash()
+    public function getHash(): string
     {
         return md5(json_encode($this->getParams()));
     }
@@ -104,31 +104,28 @@ class OauthToken implements OauthTokenInterface
     /**
      * {@inheritdoc}
      */
-    public function isExpired()
+    public function isExpired(): bool
     {
-        if ($this->getAccessToken() && $this->getExpiresIn() <= 0) {
-            return true;
-        }
-
-        return false;
+        return $this->getAccessToken() && $this->getExpiresIn() <= 0;
     }
 
     /**
      * {@inheritdoc}
      */
-    public function isRefreshable()
+    public function isRefreshable(): bool
     {
-        if ($this->getUpdatedAt()) {
-            return (time() - $this->getUpdatedAt() < self::REFRESH_TOKEN_LIFETIME);
+        // Without a refresh token the refresh request is invalid, so a new token must be obtained.
+        if (!$this->getRefreshToken() || !$this->getUpdatedAt()) {
+            return false;
         }
 
-        return false;
+        return time() - $this->getUpdatedAt() < self::REFRESH_TOKEN_LIFETIME;
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getParams()
+    public function getParams(): array
     {
         return [
             'scope'         => $this->scope,
@@ -142,15 +139,7 @@ class OauthToken implements OauthTokenInterface
     /**
      * {@inheritdoc}
      */
-    public function getAuthorizationString()
-    {
-        return sprintf("Authorization: Bearer %s", $this->getAccessToken());
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getExpiresIn()
+    public function getExpiresIn(): int
     {
         if ($this->getUpdatedAt()) {
             return max(0, ($this->getUpdatedAt() - time()) + self::ACCESS_TOKEN_LIFETIME);
@@ -162,7 +151,7 @@ class OauthToken implements OauthTokenInterface
     /**
      * {@inheritdoc}
      */
-    public function getUpdatedAt()
+    public function getUpdatedAt(): ?int
     {
         return $this->updatedAt;
     }
@@ -170,7 +159,7 @@ class OauthToken implements OauthTokenInterface
     /**
      * {@inheritdoc}
      */
-    public function getCreatedAt()
+    public function getCreatedAt(): int
     {
         return $this->createdAt;
     }
@@ -178,7 +167,7 @@ class OauthToken implements OauthTokenInterface
     /**
      * {@inheritdoc}
      */
-    public function getRefreshToken()
+    public function getRefreshToken(): ?string
     {
         return $this->refreshToken;
     }
@@ -186,7 +175,7 @@ class OauthToken implements OauthTokenInterface
     /**
      * {@inheritdoc}
      */
-    public function getAccessToken()
+    public function getAccessToken(): ?string
     {
         return $this->accessToken;
     }
@@ -194,7 +183,7 @@ class OauthToken implements OauthTokenInterface
     /**
      * {@inheritdoc}
      */
-    public function getScope()
+    public function getScope(): ?string
     {
         return $this->scope;
     }
@@ -202,7 +191,7 @@ class OauthToken implements OauthTokenInterface
     /**
      * {@inheritdoc}
      */
-    public static function getScopes()
+    public static function getScopes(): array
     {
         return [
             static::SCOPE_PAYMENT_ACTIONS,
@@ -214,7 +203,7 @@ class OauthToken implements OauthTokenInterface
     /**
      * @inheritdoc
      */
-    public static function getGrandTypes()
+    public static function getGrandTypes(): array
     {
         return [
             static::GRAND_TYPE_REFRESH_TOKEN,
@@ -229,7 +218,7 @@ class OauthToken implements OauthTokenInterface
      *
      * @return static
      */
-    public function setUpdatedAt($updatedAt = null)
+    public function setUpdatedAt(?int $updatedAt = null): OauthTokenInterface
     {
         $this->updatedAt = $updatedAt ?: time();
 
@@ -243,7 +232,7 @@ class OauthToken implements OauthTokenInterface
      *
      * @return static
      */
-    public function setCreatedAt($createdAt = null)
+    public function setCreatedAt(?int $createdAt = null): self
     {
         $this->createdAt = $createdAt ?: time();
 
@@ -253,11 +242,11 @@ class OauthToken implements OauthTokenInterface
     /**
      * Sets Refresh OauthToken
      *
-     * @param string $refreshToken
+     * @param string|null $refreshToken
      *
      * @return static
      */
-    public function setRefreshToken($refreshToken)
+    public function setRefreshToken(?string $refreshToken): self
     {
         $this->refreshToken = $refreshToken;
 
@@ -267,11 +256,11 @@ class OauthToken implements OauthTokenInterface
     /**
      * Sets Access OauthToken
      *
-     * @param string $accessToken
+     * @param string|null $accessToken
      *
      * @return static
      */
-    public function setAccessToken($accessToken)
+    public function setAccessToken(?string $accessToken): self
     {
         $this->accessToken = $accessToken;
 
@@ -281,11 +270,11 @@ class OauthToken implements OauthTokenInterface
     /**
      * Sets Scope
      *
-     * @param string $scope
+     * @param string|null $scope
      *
      * @return static
      */
-    public function setScope($scope)
+    public function setScope(?string $scope): self
     {
         $this->scope = $scope;
 

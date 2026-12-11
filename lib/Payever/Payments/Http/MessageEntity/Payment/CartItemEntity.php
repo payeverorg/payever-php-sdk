@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  MessageEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -14,6 +14,7 @@
 namespace Payever\Sdk\Payments\Http\MessageEntity\Payment;
 
 use Payever\Sdk\Core\Base\MessageEntity;
+use Payever\Sdk\Core\Enum\FieldType;
 
 /**
  * This class represents Cart Item V3 Entity
@@ -42,11 +43,12 @@ use Payever\Sdk\Core\Base\MessageEntity;
  * @method $this                   setDescription(string $description)
  * @method $this                   setCategory(string $category)
  * @method $this                   setImageUrl(string $url)
- * @method $this                   setThumbnail(string $thumbnail)
  * @method $this                   setProductUrl(string $url)
  * @method $this                   setSku(string $sku)
  * @method $this                   setIdentifier(string $identifier)
  * @method $this                   setBrand(string $value)
+ * @method $this                   setAttributes(AttributesEntity|array|\stdClass $attributes)
+ * @method $this                   setExtraData(CartItemExtraDataEntity|array|\stdClass $extraData)
  */
 class CartItemEntity extends MessageEntity
 {
@@ -96,52 +98,33 @@ class CartItemEntity extends MessageEntity
     protected $extraData;
 
     /**
-     * Sets Attributes
-     *
-     * @param AttributesEntity|string $attributes
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setAttributes($attributes)
+    protected function getFieldTypes(): array
     {
-        if (!$attributes) {
-            return $this;
-        }
-
-        if (is_string($attributes)) {
-            $attributes = json_decode($attributes);
-        }
-
-        if (!is_array($attributes) && !is_object($attributes)) {
-            return $this;
-        }
-
-        $this->attributes = new AttributesEntity($attributes);
-
-        return $this;
+        return [
+            'identifier' => FieldType::STRING,
+            'unitPrice' => FieldType::FLOAT,
+            'taxRate' => FieldType::FLOAT,
+            'quantity' => FieldType::FLOAT,
+            'totalAmount' => FieldType::FLOAT,
+            'totalTaxAmount' => FieldType::FLOAT,
+            'attributes' => AttributesEntity::class,
+            'extraData' => CartItemExtraDataEntity::class,
+        ];
     }
 
     /**
-     * @param CartItemExtraDataEntity|string $extraData
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setExtraData($extraData)
+    public function getRequiredFields(): array
     {
-        if (!$extraData) {
-            return $this;
-        }
-
-        if (is_string($extraData)) {
-            $extraData = json_decode($extraData);
-        }
-
-        if (!is_array($extraData) && !is_object($extraData)) {
-            return $this;
-        }
-
-        $this->extraData = new CartItemExtraDataEntity($extraData);
-
-        return $this;
+        return [
+            'name',
+            'identifier',
+            'unit_price',
+            'quantity',
+            'total_amount',
+        ];
     }
 }

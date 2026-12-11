@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  MessageEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -18,25 +18,25 @@ use Payever\Sdk\Core\Base\MessageEntity;
 /**
  * This class represents Payment Settings Languages Entity
  *
- * @method boolean getActive()
- * @method boolean getIsDefault()
- * @method string  getCode()
- * @method string  getName()
- * @method boolean getIsToggleButton()
- * @method boolean getIsHovered()
- * @method $this   setActive(boolean $active)
- * @method $this   setIsDefault(boolean $isDefault)
- * @method $this   setCode(string $code)
- * @method $this   setName(string $name)
- * @method $this   setIsToggleButton(boolean $isToggleButton)
- * @method $this   setIsHovered(boolean $isHovered)
+ * @method bool|null getActive()
+ * @method bool|null getIsDefault()
+ * @method string    getCode()
+ * @method string    getName()
+ * @method bool|null getIsToggleButton()
+ * @method bool|null getIsHovered()
+ * @method $this     setActive(bool $active)
+ * @method $this     setIsDefault(bool $isDefault)
+ * @method $this     setCode(string $code)
+ * @method $this     setName(string $name)
+ * @method $this     setIsToggleButton(bool $isToggleButton)
+ * @method $this     setIsHovered(bool $isHovered)
  */
 class PaymentSettingsLanguagesEntity extends MessageEntity
 {
-    /** @var boolean $active */
+    /** @var bool $active */
     protected $active;
 
-    /** @var boolean $isDefault */
+    /** @var bool $isDefault */
     protected $isDefault;
 
     /** @var string $code */
@@ -45,9 +45,9 @@ class PaymentSettingsLanguagesEntity extends MessageEntity
     /** @var string $name */
     protected $name;
 
-    /** @var boolean $isToggleButton */
+    /** @var bool $isToggleButton */
     protected $isToggleButton;
 
-    /** @var boolean $isHovered */
+    /** @var bool $isHovered */
     protected $isHovered;
 }

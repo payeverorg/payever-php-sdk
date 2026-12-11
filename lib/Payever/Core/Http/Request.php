@@ -1,34 +1,33 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Http
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Core\Http;
 
+use InvalidArgumentException;
 use Payever\Sdk\Core\Base\RequestInterface;
+use Payever\Sdk\Core\Enum\MediaType;
+use Payever\Sdk\Core\Helper\StringHelper;
 use Payever\Sdk\Core\Http\MessageEntity\RequestEntity;
 use Payever\Sdk\Core\Http\MessageEntity\ResponseEntity;
 
 /**
  * This class represents Request
- * The Request class handles HTTP request details such as headers, parameters, and urls.
+ * The Request class handles HTTP request details such as headers, parameters, and URLs.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess)
  */
 class Request implements RequestInterface
 {
-    const METHOD_GET     = 'GET';
-    const METHOD_POST    = 'POST';
-    const METHOD_PUT     = 'PUT';
-    const METHOD_PATCH   = 'PATCH';
-    const METHOD_DELETE  = 'DELETE';
-
     /** @var null|string $url */
     protected $url;
 
@@ -38,11 +37,8 @@ class Request implements RequestInterface
     /** @var array $headers */
     protected $headers = [];
 
-    /** @var array $params */
-    protected $params = [];
-
     /** @var string $protocolVersion */
-    protected $protocolVersion = CURL_HTTP_VERSION_1_1;
+    protected $protocolVersion = self::HTTP_VERSION_1_1;
 
     /** @var RequestEntity $requestEntity */
     protected $requestEntity;
@@ -51,151 +47,26 @@ class Request implements RequestInterface
     protected $responseEntity;
 
     /**
-     * {@inheritdoc}
+     * Starts with empty request and response entities
      */
-    public function addHeader($name, $value = null)
+    public function __construct()
     {
-        $this->headers[$name] = $value;
-
-        return $this;
+        $this->requestEntity = new RequestEntity();
+        $this->responseEntity = new ResponseEntity();
     }
 
     /**
      * {@inheritdoc}
      */
-    public function setHeaders(array $headers)
+    public function getUrl(): ?string
     {
-        $this->headers = $headers;
-
-        return $this;
+        return $this->url;
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getHeader($name)
-    {
-        if ($this->containsHeader($name)) {
-            return $this->headers[$name];
-        }
-
-        return false;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getHeaders()
-    {
-        $prettyHeaders = [];
-
-        foreach ($this->headers as $name => $value) {
-            $prettyHeaders[] = sprintf('%s: %s', $name, $value);
-        }
-
-        return $prettyHeaders;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function cleanHeaders()
-    {
-        $this->headers = [];
-
-        return $this;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function containsHeader($name)
-    {
-        return isset($this->headers[$name]);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function removeHeader($name)
-    {
-        unset($this->headers[$name]);
-
-        return $this;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function addParam($name, $value = null)
-    {
-        $this->params[$name] = $value;
-
-        return $this;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function setParams(array $params)
-    {
-        $this->params = $params;
-
-        return $this;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getParam($name)
-    {
-        if ($this->containsParam($name)) {
-            return $this->params[$name];
-        }
-
-        return false;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getParams()
-    {
-        return $this->params;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function cleanParams()
-    {
-        $this->params = [];
-
-        return $this;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function containsParam($name)
-    {
-        return isset($this->params[$name]);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function removeParam($name)
-    {
-        unset($this->params[$name]);
-
-        return $this;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function setUrl($url)
+    public function setUrl(?string $url): RequestInterface
     {
         $this->url = $url;
 
@@ -205,17 +76,19 @@ class Request implements RequestInterface
     /**
      * {@inheritdoc}
      */
-    public function getUrl()
+    public function getMethod(): string
     {
-        return $this->url;
+        return $this->method;
     }
 
     /**
      * {@inheritdoc}
+     *
+     * @throws InvalidArgumentException If the HTTP method is not supported.
      */
-    public function setMethod($method = self::METHOD_GET)
+    public function setMethod(string $method = self::METHOD_GET): RequestInterface
     {
-        $this->method = $method;
+        $this->method = self::assertMethod($method);
 
         return $this;
     }
@@ -223,15 +96,69 @@ class Request implements RequestInterface
     /**
      * {@inheritdoc}
      */
-    public function getMethod()
+    public function getProtocolVersion(): string
     {
-        return $this->method;
+        return $this->protocolVersion;
     }
 
     /**
      * {@inheritdoc}
      */
-    public function setRequestEntity(RequestEntity $requestEntity)
+    public function setProtocolVersion(string $protocolVersion): RequestInterface
+    {
+        if (!in_array($protocolVersion, self::PROTOCOL_VERSIONS, true)) {
+            throw new InvalidArgumentException(sprintf('Unsupported HTTP protocol version "%s"', $protocolVersion));
+        }
+
+        $this->protocolVersion = $protocolVersion;
+
+        return $this;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getHeaders(): array
+    {
+        return $this->headers;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function addHeader(string $name, ?string $value = null): RequestInterface
+    {
+        $this->removeHeader($name);
+        $this->headers[$name] = $value;
+
+        return $this;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function removeHeader(string $name): RequestInterface
+    {
+        $storedName = $this->findHeaderName($name);
+        if ($storedName !== null) {
+            unset($this->headers[$storedName]);
+        }
+
+        return $this;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getRequestEntity(): RequestEntity
+    {
+        return $this->requestEntity;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function setRequestEntity(RequestEntity $requestEntity): RequestInterface
     {
         $this->requestEntity = $requestEntity;
 
@@ -241,7 +168,15 @@ class Request implements RequestInterface
     /**
      * {@inheritdoc}
      */
-    public function setResponseEntity(ResponseEntity $responseEntity)
+    public function getResponseEntity(): ResponseEntity
+    {
+        return $this->responseEntity;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function setResponseEntity(ResponseEntity $responseEntity): RequestInterface
     {
         $this->responseEntity = $responseEntity;
 
@@ -251,41 +186,21 @@ class Request implements RequestInterface
     /**
      * {@inheritdoc}
      */
-    public function getRequestEntity()
+    public function getMediaType(): ?string
     {
-        return $this->requestEntity;
+        foreach ($this->headers as $name => $value) {
+            if (strcasecmp((string) $name, 'Content-Type') === 0 && $value !== null) {
+                return strtolower(trim(explode(';', $value, 2)[0]));
+            }
+        }
+
+        return null;
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getResponseEntity()
-    {
-        return $this->responseEntity;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getProtocolVersion()
-    {
-        return $this->protocolVersion;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function setProtocolVersion($protocolVersion)
-    {
-        $this->protocolVersion = $protocolVersion;
-
-        return $this;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function validate()
+    public function validate(): bool
     {
         return $this->getRequestEntity()->isValid();
     }
@@ -293,35 +208,76 @@ class Request implements RequestInterface
     /**
      * {@inheritdoc}
      */
-    public static function getMethods()
-    {
-        return [
-            self::METHOD_GET,
-            self::METHOD_POST,
-        ];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function toArray()
+    public function toArray(): array
     {
         $array = $this->getRequestEntity()->toArray();
 
-        if (
-            $this->getHeader('Content-Type') == 'application/x-www-form-urlencoded'
-            || $this->getHeader('Content-Type') == 'application/json'
-            || $this->getHeader('Content-Type') == 'application/x-ndjson'
-        ) {
+        if (in_array($this->getMediaType(), MediaType::bodyEncoded(), true)) {
             return $array;
         }
 
         foreach ($array as $key => $value) {
             if (is_array($value)) {
-                $array[$key] = json_encode($value);
+                $array[$key] = StringHelper::jsonEncode($value);
             }
         }
 
         return $array;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public static function getMethods(): array
+    {
+        return [
+            self::METHOD_GET,
+            self::METHOD_POST,
+            self::METHOD_PUT,
+            self::METHOD_PATCH,
+            self::METHOD_DELETE,
+        ];
+    }
+
+    /**
+     * Checks that the HTTP method is one of getMethods().
+     *
+     * @param string $method Case-insensitive method name, e.g. "delete".
+     *
+     * @return string The method in upper case.
+     *
+     * @throws InvalidArgumentException If the HTTP method is not supported.
+     */
+    public static function assertMethod(string $method): string
+    {
+        $method = strtoupper($method);
+
+        if (!in_array($method, self::getMethods(), true)) {
+            throw new InvalidArgumentException(sprintf(
+                'HTTP method "%s" is not supported, use one of: %s',
+                $method,
+                implode(', ', self::getMethods())
+            ));
+        }
+
+        return $method;
+    }
+
+    /**
+     * Returns the stored name of a header, matched case-insensitively
+     *
+     * @param string $name
+     *
+     * @return string|null Null if no such header is stored.
+     */
+    protected function findHeaderName(string $name): ?string
+    {
+        foreach (array_keys($this->headers) as $storedName) {
+            if (strcasecmp((string) $storedName, $name) === 0) {
+                return (string) $storedName;
+            }
+        }
+
+        return null;
     }
 }

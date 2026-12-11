@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  RequestEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -14,14 +14,16 @@
 namespace Payever\Sdk\Payments\Http\RequestEntity;
 
 use Payever\Sdk\Core\Http\MessageEntity\RequestEntity;
-use Payever\Sdk\Payments\Http\RequestEntity\B2B\SearchCompanyEntity;
 use Payever\Sdk\Payments\Http\RequestEntity\B2B\SearchAddressEntity;
+use Payever\Sdk\Payments\Http\RequestEntity\B2B\SearchCompanyEntity;
 
 /**
  * This class represents Company Search Entity
  *
  * @method SearchCompanyEntity getCompany()
  * @method SearchAddressEntity getAddress()
+ * @method $this               setCompany(SearchCompanyEntity|array|\stdClass $company)
+ * @method $this               setAddress(SearchAddressEntity|array|\stdClass $address)
  */
 class CompanySearchRequest extends RequestEntity
 {
@@ -34,62 +36,21 @@ class CompanySearchRequest extends RequestEntity
     /**
      * {@inheritdoc}
      */
-    public function getRequired()
+    protected function getFieldTypes(): array
     {
         return [
-            'company'
+            'company' => SearchCompanyEntity::class,
+            'address' => SearchAddressEntity::class,
         ];
     }
 
     /**
-     * Set Company.
-     *
-     * @param SearchCompanyEntity|array|string $company
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setCompany($company)
+    public function getRequiredFields(): array
     {
-        if (!$company) {
-            return $this;
-        }
-
-        if (is_string($company)) {
-            $company = json_decode($company);
-        }
-
-        if (!is_array($company) && !is_object($company)) {
-            return $this;
-        }
-
-        $this->company = new SearchCompanyEntity($company);
-
-        return $this;
-    }
-
-    /**
-     * Set Address.
-     *
-     * @param SearchAddressEntity|array|string $address
-     *
-     * @return $this
-     */
-    public function setAddress($address)
-    {
-        if (!$address) {
-            return $this;
-        }
-
-        if (is_string($address)) {
-            $address = json_decode($address);
-        }
-
-        if (!is_array($address) && !is_object($address)) {
-            return $this;
-        }
-
-        $this->address = new SearchAddressEntity($address);
-
-        return $this;
+        return [
+            'company'
+        ];
     }
 }

@@ -51,4 +51,15 @@ class CreatePaymentCallTest extends AbstractMessageEntityTestCase
     {
         return new CreatePaymentCall();
     }
+
+    public function testLoadsPaymentDataWithNullTypedFields()
+    {
+        $call = new CreatePaymentCall(
+            json_decode('{"id":"stub","payment_data":{"organization_name":null,"street_type":null,"force_redirect":null}}')
+        );
+
+        $this->assertNull($call->getPaymentData()->getOrganizationName());
+        $this->assertNull($call->getPaymentData()->getStreetType());
+        $this->assertNull($call->getPaymentData()->getForceRedirect());
+    }
 }

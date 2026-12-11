@@ -1,18 +1,19 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
- * @category  MessageEntity
+ * @category  ResponseEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Payments\Http\ResponseEntity\Result;
 
+use Payever\Sdk\Core\Enum\FieldType;
 use Payever\Sdk\Core\Http\MessageEntity\ResultEntity;
 use Payever\Sdk\Payments\Enum\BusinessType;
 use Payever\Sdk\Payments\Http\MessageEntity\PaymentOptionOptionsEntity;
@@ -25,17 +26,17 @@ use Payever\Sdk\Payments\Http\MessageEntity\PaymentOptionTranslationEntity;
  * @method string                           getName()
  * @method float                            getFixedFee()
  * @method float                            getVariableFee()
- * @method bool                             getAcceptFee()
+ * @method bool|null                        getAcceptFee()
  * @method string                           getPaymentIssuer()
  * @method string                           getPaymentMethod()
- * @method bool                             getGroupByIssuer()
+ * @method bool|null                        getGroupByIssuer()
  * @method string                           getDescriptionOffer()
  * @method string                           getDescriptionFee()
- * @method bool                             getStatus()
- * @method bool                             getIsRedirectMethod()
- * @method bool                             getIsSubmitMethod()
- * @method bool                             getIsB2bMethod()
- * @method bool                             getIsEcoMethod()
+ * @method bool|null                        getStatus()
+ * @method bool|null                        getIsRedirectMethod()
+ * @method bool|null                        getIsSubmitMethod()
+ * @method bool|null                        getIsB2bMethod()
+ * @method bool|null                        getIsEcoMethod()
  * @method string                           getBusinessType()
  * @method array                            getMerchantAllowedCountries()
  * @method string                           getInstructionText()
@@ -46,11 +47,11 @@ use Payever\Sdk\Payments\Http\MessageEntity\PaymentOptionTranslationEntity;
  * @method string                           getThumbnail3()
  * @method PaymentOptionOptionsEntity       getOptions()
  * @method PaymentOptionTranslationEntity[] getTranslations()
- * @method bool                             getShippingAddressAllowed()
- * @method bool                             getShippingAddressEquality()
- * @method bool                             getRates()
- * @method bool                             getShareBagEnabled()
- * @method bool                             getOrganizationAllowed()
+ * @method bool|null                        getShippingAddressAllowed()
+ * @method bool|null                        getShippingAddressEquality()
+ * @method bool|null                        getRates()
+ * @method bool|null                        getShareBagEnabled()
+ * @method bool|null                        getOrganizationAllowed()
  * @method float                            getMax()
  * @method float                            getMin()
  * @method $this                            setId(string $id)
@@ -59,26 +60,31 @@ use Payever\Sdk\Payments\Http\MessageEntity\PaymentOptionTranslationEntity;
  * @method $this                            setVariableFee(float $variableFee)
  * @method $this                            setPaymentIssuer(string $paymentIssuer)
  * @method $this                            setPaymentMethod(string $paymentMethod)
- * @method void                             setGroupByIssuer(bool $groupByIssuer)
+ * @method $this                            setGroupByIssuer(bool $groupByIssuer)
  * @method $this                            setDescriptionOffer(string $descriptionOffer)
  * @method $this                            setDescriptionFee(string $descriptionFee)
- * @method void                             setIsRedirectMethod(bool $isRedirectMethod)
+ * @method $this                            setIsRedirectMethod(bool $isRedirectMethod)
  * @method $this                            setIsSubmitMethod(bool $value)
  * @method $this                            setIsB2bMethod(bool $value)
- * @method void                             setIsEcoMethod(bool $isEcoMethod)
+ * @method $this                            setIsEcoMethod(bool $isEcoMethod)
  * @method $this                            setBusinessType(string $businessType)
- * @method void                             setMerchantAllowedCountries(array $merchantAllowedCountries)
- * @method void                             setInstructionText(string $instructionText)
+ * @method $this                            setMerchantAllowedCountries(array $merchantAllowedCountries)
+ * @method $this                            setInstructionText(string $instructionText)
  * @method $this                            setRelatedCountry(string $relatedCountry)
  * @method $this                            setRelatedCountryName(string $relatedCountryName)
  * @method $this                            setThumbnail1(string $thumbnail1)
  * @method $this                            setThumbnail2(string $thumbnail2)
  * @method $this                            setThumbnail3(string $thumbnail3)
- * @method void                             setRates(bool $rates)
- * @method void                             setShareBagEnabled(bool $shareBagEnabled)
- * @method void                             setOrganizationAllowed(bool $organizationAllowed)
+ * @method $this                            setRates(bool $rates)
+ * @method $this                            setShareBagEnabled(bool $shareBagEnabled)
+ * @method $this                            setOrganizationAllowed(bool $organizationAllowed)
  * @method $this                            setMax(float $max)
  * @method $this                            setMin(float $min)
+ * @method $this                            setAcceptFee(bool|string $acceptFee)
+ * @method $this                            setShippingAddressAllowed(bool|string $shippingAddressAllowed)
+ * @method $this                            setShippingAddressEquality(bool|string $shippingAddressEquality)
+ * @method $this                            setTranslations(array|object $translations)
+ * @method $this                            setOptions(PaymentOptionOptionsEntity|array|object|null $options)
  *
  * @SuppressWarnings(PHPMD.LongVariable)
  * @SuppressWarnings(PHPMD.ShortVariable)
@@ -116,7 +122,7 @@ class ListPaymentOptionsResult extends ResultEntity
     /** @var string $descriptionFee */
     protected $descriptionFee;
 
-    /** @var string $status */
+    /** @var bool $status */
     protected $status;
 
     /** @var bool $isRedirectMethod */
@@ -155,7 +161,7 @@ class ListPaymentOptionsResult extends ResultEntity
     /** @var string $thumbnail3 */
     protected $thumbnail3;
 
-    /** @var PaymentOptionOptionsEntity $options */
+    /** @var PaymentOptionOptionsEntity|null $options */
     protected $options;
 
     /** @var PaymentOptionTranslationEntity[] $translations */
@@ -183,13 +189,17 @@ class ListPaymentOptionsResult extends ResultEntity
     protected $min;
 
     /**
-     * Sets Accept Fee
-     *
-     * @param bool $acceptFee
+     * {@inheritdoc}
      */
-    public function setAcceptFee($acceptFee)
+    protected function getFieldTypes(): array
     {
-        $this->acceptFee = filter_var($acceptFee, FILTER_VALIDATE_BOOLEAN);
+        return [
+            'acceptFee' => FieldType::BOOL,
+            'shippingAddressAllowed' => FieldType::BOOL,
+            'shippingAddressEquality' => FieldType::BOOL,
+            'translations' => [PaymentOptionTranslationEntity::class, []],
+            'options' => PaymentOptionOptionsEntity::class,
+        ];
     }
 
     /**
@@ -199,61 +209,9 @@ class ListPaymentOptionsResult extends ResultEntity
      *
      * @return $this
      */
-    public function setStatus($status)
+    public function setStatus($status): self
     {
         $this->status = $status == 'active';
-
-        return $this;
-    }
-
-    /**
-     * Sets shipping address allowed
-     *
-     * @param bool $shippingAddressAllowed
-     */
-    public function setShippingAddressAllowed($shippingAddressAllowed)
-    {
-        $this->shippingAddressAllowed = filter_var($shippingAddressAllowed, FILTER_VALIDATE_BOOLEAN);
-    }
-
-    /**
-     * Sets shipping address equality
-     *
-     * @param bool $shippingAddressEquality
-     */
-    public function setShippingAddressEquality($shippingAddressEquality)
-    {
-        $this->shippingAddressEquality = filter_var($shippingAddressEquality, FILTER_VALIDATE_BOOLEAN);
-    }
-
-    /**
-     * Sets Options
-     *
-     * @param array $options
-     *
-     * @return $this
-     */
-    public function setOptions($options)
-    {
-        $this->options = new PaymentOptionOptionsEntity($options);
-
-        return $this;
-    }
-
-    /**
-     * Sets Translations
-     *
-     * @param array $translations
-     *
-     * @return $this
-     */
-    public function setTranslations($translations)
-    {
-        $this->translations = [];
-
-        foreach ($translations as $item) {
-            $this->translations[] = new PaymentOptionTranslationEntity($item);
-        }
 
         return $this;
     }
@@ -263,7 +221,7 @@ class ListPaymentOptionsResult extends ResultEntity
      *
      * @return bool
      */
-    public function isRedirectMethod()
+    public function isRedirectMethod(): bool
     {
         return (bool) $this->isRedirectMethod;
     }
@@ -273,7 +231,7 @@ class ListPaymentOptionsResult extends ResultEntity
      *
      * @return bool
      */
-    public function isSubmitMethod()
+    public function isSubmitMethod(): bool
     {
         return (bool) $this->isSubmitMethod;
     }
@@ -283,7 +241,7 @@ class ListPaymentOptionsResult extends ResultEntity
      *
      * @return bool
      */
-    public function isB2BMethod()
+    public function isB2BMethod(): bool
     {
         return (bool) $this->isB2bMethod;
     }
@@ -293,7 +251,7 @@ class ListPaymentOptionsResult extends ResultEntity
      *
      * @return bool
      */
-    public function isMixedBusinessType()
+    public function isMixedBusinessType(): bool
     {
         return (bool) ($this->getBusinessType() === BusinessType::MIXED);
     }
@@ -303,7 +261,7 @@ class ListPaymentOptionsResult extends ResultEntity
      *
      * @return bool
      */
-    public function isB2BBusinessType()
+    public function isB2BBusinessType(): bool
     {
         return (bool) ($this->getBusinessType() === BusinessType::B2B);
     }
@@ -313,7 +271,7 @@ class ListPaymentOptionsResult extends ResultEntity
      *
      * @return bool
      */
-    public function isB2CBusinessType()
+    public function isB2CBusinessType(): bool
     {
         return (bool) ($this->getBusinessType() === BusinessType::B2C);
     }

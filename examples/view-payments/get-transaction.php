@@ -1,8 +1,7 @@
 <?php
 
 /**
- * Fetch details about a specific transaction.
- * See https://docs.payever.org/api/payments/v3/view-payments/retrieve-payment
+ * Fetch a transaction with its history and actions, from api/rest/v1/transactions.
  */
 
 use Payever\Sdk\Payments\Http\ResponseEntity\GetTransactionResponse;
@@ -10,13 +9,13 @@ use Payever\Sdk\Payments\PaymentsApiClient;
 
 try {
     /* Initialize the payever API library. */
-    require_once '../bootstrap.php';
+    require_once __DIR__ . '/../bootstrap.php';
 
-    $paymentsApiClient = new PaymentsApiClient($clientConfiguration);
+    $paymentsApiClient = new PaymentsApiClient($connection);
 
     $paymentId = '--PAYMENT-ID--';
 
-    /* Retrieve the payment details. */
+    /* Retrieve the transaction. */
     $paymentDetailsResponse = $paymentsApiClient->getTransactionRequest($paymentId);
 
     /** @var GetTransactionResponse $paymentDetailsResponseEntity */

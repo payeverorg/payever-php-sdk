@@ -14,6 +14,7 @@ class AttributesEntityTest extends AbstractMessageEntityTestCase
 {
     protected static $scheme = array(
         'weight' => 100,
+        'gtin' => '4006381333931',
         'dimensions' => array(),
     );
 

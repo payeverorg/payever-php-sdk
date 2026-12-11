@@ -2,6 +2,7 @@
 
 namespace Payever\Tests\Unit\Payever\Payments\Http\MessageEntity\Payment;
 
+use Payever\Sdk\Core\Validation\EntityValidator;
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\CustomerAddressEntity;
 use Payever\Tests\Unit\Payever\Core\Http\AbstractMessageEntityTestCase;
 
@@ -30,5 +31,34 @@ class CustomerAddressEntityTest extends AbstractMessageEntityTestCase
     public function getEntity()
     {
         return new CustomerAddressEntity();
+    }
+
+    public function testAddressWithoutZipIsValid()
+    {
+        $address = new CustomerAddressEntity([
+            'first_name' => 'John',
+            'last_name' => 'Doe',
+            'street' => 'Main 1',
+            'city' => 'Dublin',
+            'country' => 'IE',
+            'zip' => '',
+        ]);
+
+        $this->assertTrue($address->isValid());
+        $this->assertSame([], EntityValidator::getMissingFields($address));
+    }
+
+    public function testAddressWithoutStreetIsInvalid()
+    {
+        $address = new CustomerAddressEntity([
+            'first_name' => 'John',
+            'last_name' => 'Doe',
+            'city' => 'Berlin',
+            'zip' => '10115',
+            'country' => 'DE',
+        ]);
+
+        $this->assertFalse($address->isValid());
+        $this->assertSame(['street'], EntityValidator::getMissingFields($address));
     }
 }

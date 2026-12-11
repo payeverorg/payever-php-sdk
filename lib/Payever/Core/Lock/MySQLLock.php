@@ -1,22 +1,22 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Lock
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Core\Lock;
 
+use RuntimeException;
+
 /**
  * This class represents MySQLLock
- *
- * @SuppressWarnings(PHPMD.MissingImport)
  */
 class MySQLLock implements LockInterface
 {
@@ -37,9 +37,9 @@ class MySQLLock implements LockInterface
     /**
      * @inheritdoc
      *
-     * @throws \RuntimeException
+     * @throws RuntimeException
      */
-    public function acquireLock($lockName, $timeout)
+    public function acquireLock(string $lockName, int $timeout): void
     {
         $statement = $this->pdo->prepare("SELECT GET_LOCK(?,?)");
 
@@ -51,34 +51,36 @@ class MySQLLock implements LockInterface
         $result = $statement->fetch(\PDO::FETCH_NUM);
 
         if ($result[0] != 1) {
-            throw new \RuntimeException(sprintf('Unable to acquire lock with name %s', $lockName));
+            throw new RuntimeException(sprintf('Unable to acquire lock with name %s', $lockName));
         }
     }
 
     /**
      * @inheritdoc
      */
-    public function releaseLock($lockName)
+    public function releaseLock(string $lockName): void
     {
-        $statement = "SELECT RELEASE_LOCK({$this->prepareLockName($lockName)})";
+        $statement = $this->pdo->prepare('SELECT RELEASE_LOCK(?)');
 
-        $this->pdo->exec($statement);
+        $statement->execute([$this->prepareLockName($lockName)]);
     }
 
     /**
+     * Returns the lock name scoped to the current database. It is bound as a query parameter, so it is not quoted.
+     *
      * @param string $lockName
      *
      * @return string
      */
-    private function prepareLockName($lockName)
+    private function prepareLockName(string $lockName): string
     {
-        return $this->pdo->quote("{$this->getCurrentDatabase()}.{$lockName}");
+        return "{$this->getCurrentDatabase()}.{$lockName}";
     }
 
     /**
      * @return string|null
      */
-    private function getCurrentDatabase()
+    private function getCurrentDatabase(): ?string
     {
         if (null === $this->currentDatabase) {
             $this->currentDatabase = $this->pdo->query('SELECT DATABASE()')->fetchColumn();

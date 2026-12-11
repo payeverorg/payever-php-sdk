@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  ResponseEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -19,15 +19,18 @@ use Payever\Sdk\Payments\Http\ResponseEntity\Call\PaymentCall;
 /**
  * This class represents Payment Call ResponseInterface Entity
  *
- * @method PaymentCall getCall()
+ * @method PaymentCall      getCall()
+ * @method $this            setCall(PaymentCall|array|object|null $call)
  */
 class PaymentCallResponse extends ResponseEntity
 {
     /**
      * {@inheritdoc}
      */
-    public function setCall($call)
+    protected function getFieldTypes(): array
     {
-        $this->call = new PaymentCall($call);
+        return array_merge(parent::getFieldTypes(), [
+            'call' => PaymentCall::class,
+        ]);
     }
 }

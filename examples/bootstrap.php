@@ -23,3 +23,9 @@ $clientConfiguration
     ->setClientId($clientId)
     ->setClientSecret($clientSecret)
     ->setBusinessUuid($businessUuid);
+
+/**
+ * One connection for all API clients: it authorizes, sends and logs the requests.
+ * Optional arguments: a token storage, a PSR-3 logger and an HTTP sender (CurlClient by default).
+ */
+$connection = new \Payever\Sdk\Core\Connection($clientConfiguration);

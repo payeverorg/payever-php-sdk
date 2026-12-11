@@ -1,8 +1,7 @@
 <?php
 
 /**
- * Send modify reference request of POS transaction.
- * See https://docs.payever.org/api/payments/v3/pos-services/update-reference
+ * Download the contract PDF of a POS payment.
  */
 
 use Payever\Sdk\Payments\Enum\PaymentMethod;
@@ -10,18 +9,18 @@ use Payever\Sdk\Payments\POSApiClient;
 
 try {
     /* Initialize the payever API library. */
-    require_once '../bootstrap.php';
+    require_once __DIR__ . '/../bootstrap.php';
 
-    $posApiClients = new POSApiClient($clientConfiguration);
+    $posApiClients = new POSApiClient($connection);
 
     $paymentMethod = PaymentMethod::METHOD_SANTANDER_DE_INSTALLMENT;
     $paymentId = '--PAYMENT-ID--';
-    $filePath = __DIR__ . '/contract.pdf';
+    $filePath = sys_get_temp_dir() . '/contract.pdf';
 
-    /* Send update reference request. */
+    /* Download the contract and save it to the file. */
     $posApiClients->downloadContractRequest($paymentMethod, $paymentId, $filePath);
 
-    ResultPrinter::printText('API call success');
+    ResultPrinter::printText('Contract saved to ' . $filePath);
 } catch (\Exception $e) {
     ResultPrinter::printError('API call failed: ' . $e->getMessage());
 }

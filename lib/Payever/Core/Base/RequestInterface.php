@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Base
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -21,157 +21,106 @@ use Payever\Sdk\Core\Http\MessageEntity\ResponseEntity;
  */
 interface RequestInterface
 {
-    /**
-     * Adds Header to Headers array
-     *
-     * @param string      $name
-     * @param string|null $value
-     *
-     * @return $this
-     */
-    public function addHeader($name, $value = null);
+    public const METHOD_GET     = 'GET';
+    public const METHOD_POST    = 'POST';
+    public const METHOD_PUT     = 'PUT';
+    public const METHOD_PATCH   = 'PATCH';
+    public const METHOD_DELETE  = 'DELETE';
 
-    /**
-     * Replaces Headers with given array
-     *
-     * @param array $headers
-     *
-     * @return $this
-     */
-    public function setHeaders(array $headers);
+    public const HTTP_VERSION_1_0 = '1.0';
+    public const HTTP_VERSION_1_1 = '1.1';
+    public const HTTP_VERSION_2_0 = '2.0';
 
-    /**
-     * Returns Header value from Headers array with given name
-     *
-     * @param string $name
-     *
-     * @return bool|string
-     */
-    public function getHeader($name);
-
-    /**
-     * Returns Headers array
-     *
-     * @return array
-     */
-    public function getHeaders();
-
-    /**
-     * Cleans Headers array
-     *
-     * @return $this
-     */
-    public function cleanHeaders();
-
-    /**
-     * Returns if the Header with given name is set
-     *
-     * @param string $name
-     *
-     * @return bool
-     */
-    public function containsHeader($name);
-
-    /**
-     * Removes Header with given name from Headers array
-     *
-     * @param string $name
-     *
-     * @return $this
-     */
-    public function removeHeader($name);
-
-    /**
-     * Adds Param to Params array
-     *
-     * @param string      $name
-     * @param string|null $value
-     *
-     * @return $this
-     */
-    public function addParam($name, $value = null);
-
-    /**
-     * Replaces Params with given array
-     *
-     * @param array $params
-     *
-     * @return $this
-     */
-    public function setParams(array $params);
-
-    /**
-     * Returns Param value from Params array with given name
-     *
-     * @param string $name
-     *
-     * @return bool|string
-     */
-    public function getParam($name);
-
-    /**
-     * Returns Params array
-     *
-     * @return array
-     */
-    public function getParams();
-
-    /**
-     * Cleans Params array
-     *
-     * @return $this
-     */
-    public function cleanParams();
-
-    /**
-     * Returns if the Param with given name is set
-     *
-     * @param string $name
-     *
-     * @return bool
-     */
-    public function containsParam($name);
-
-    /**
-     * Removes Param with given name from Params array
-     *
-     * @param string $name
-     *
-     * @return $this
-     */
-    public function removeParam($name);
-
-    /**
-     * Sets URL
-     *
-     * @param string $url
-     *
-     * @return $this
-     */
-    public function setUrl($url);
+    public const PROTOCOL_VERSIONS = [
+        self::HTTP_VERSION_1_0,
+        self::HTTP_VERSION_1_1,
+        self::HTTP_VERSION_2_0,
+    ];
 
     /**
      * Returns URL
      *
-     * @return string
+     * @return string|null
      */
-    public function getUrl();
+    public function getUrl(): ?string;
 
     /**
-     * Sets Http Method
+     * Sets URL
      *
-     * @param string $method
+     * @param string|null $url
      *
      * @return $this
      */
-    public function setMethod($method);
+    public function setUrl(?string $url): RequestInterface;
 
     /**
      * Returns Http method used
      *
      * @return string
      */
-    public function getMethod();
+    public function getMethod(): string;
+
+    /**
+     * Sets Http Method
+     *
+     * @param string $method One of getMethods().
+     *
+     * @return $this
+     *
+     * @throws \InvalidArgumentException If the HTTP method is not supported.
+     */
+    public function setMethod(string $method): RequestInterface;
+
+    /**
+     * Get Protocol version
+     *
+     * @return string One of self::PROTOCOL_VERSIONS, e.g. '1.1'.
+     */
+    public function getProtocolVersion(): string;
+
+    /**
+     * Set Protocol Version
+     *
+     * @param string $protocolVersion One of self::PROTOCOL_VERSIONS, e.g. '1.1'.
+     *
+     * @return $this
+     *
+     * @throws \InvalidArgumentException If the protocol version is not supported.
+     */
+    public function setProtocolVersion(string $protocolVersion): RequestInterface;
+
+    /**
+     * Returns the headers.
+     *
+     * @return array<string, string|null> Header values by name.
+     */
+    public function getHeaders(): array;
+
+    /**
+     * Adds a header, replacing any header of the same name in any letter case
+     *
+     * @param string      $name
+     * @param string|null $value
+     *
+     * @return $this
+     */
+    public function addHeader(string $name, ?string $value = null): RequestInterface;
+
+    /**
+     * Removes the header with the given name, in any letter case
+     *
+     * @param string $name
+     *
+     * @return $this
+     */
+    public function removeHeader(string $name): RequestInterface;
+
+    /**
+     * Returns RequestInterface Entity used
+     *
+     * @return RequestEntity
+     */
+    public function getRequestEntity(): RequestEntity;
 
     /**
      * Sets RequestInterface Entity
@@ -180,7 +129,14 @@ interface RequestInterface
      *
      * @return $this
      */
-    public function setRequestEntity(RequestEntity $requestEntity);
+    public function setRequestEntity(RequestEntity $requestEntity): RequestInterface;
+
+    /**
+     * Returns ResponseInterface Entity used
+     *
+     * @return ResponseEntity
+     */
+    public function getResponseEntity(): ResponseEntity;
 
     /**
      * Sets ResponseInterface Entity
@@ -189,56 +145,33 @@ interface RequestInterface
      *
      * @return $this
      */
-    public function setResponseEntity(ResponseEntity $responseEntity);
+    public function setResponseEntity(ResponseEntity $responseEntity): RequestInterface;
 
     /**
-     * Returns RequestInterface Entity used
+     * Returns the Content-Type media type, lower-cased and without parameters such as charset.
      *
-     * @return RequestEntity
+     * @return string|null Null if no Content-Type header is set.
      */
-    public function getRequestEntity();
-
-    /**
-     * Returns ResponseInterface Entity used
-     *
-     * @return ResponseEntity
-     */
-    public function getResponseEntity();
-
-    /**
-     * Get Protocol version
-     *
-     * @return string
-     */
-    public function getProtocolVersion();
-
-    /**
-     * Set Protocol Version
-     *
-     * @param string $protocolVersion
-     *
-     * @return $this
-     */
-    public function setProtocolVersion($protocolVersion);
-
-    /**
-     * Returns available Http Methods
-     *
-     * @return array
-     */
-    public static function getMethods();
+    public function getMediaType(): ?string;
 
     /**
      * Validates instance
      *
      * @return bool
      */
-    public function validate();
+    public function validate(): bool;
 
     /**
      * Returns params array
      *
      * @return array
      */
-    public function toArray();
+    public function toArray(): array;
+
+    /**
+     * Returns available Http Methods
+     *
+     * @return array
+     */
+    public static function getMethods(): array;
 }

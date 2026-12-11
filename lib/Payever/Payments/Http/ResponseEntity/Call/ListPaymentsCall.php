@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
- * @category  MessageEntity
+ * @category  ResponseEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -20,10 +20,10 @@ use Payever\Sdk\Core\Http\MessageEntity\CallEntity;
  *
  * @method string     getCurrency()
  * @method string     getState()
- * @method string|int getLimit()
+ * @method int        getLimit()
  * @method $this      setCurrency(string $currency)
  * @method $this      setState(string $state)
- * @method $this      setLimit(string $limit)
+ * @method $this      setLimit(int $limit)
  */
 class ListPaymentsCall extends CallEntity
 {
@@ -33,6 +33,6 @@ class ListPaymentsCall extends CallEntity
     /** @var string $state */
     protected $state;
 
-    /** @var string|int $limit */
+    /** @var int $limit */
     protected $limit;
 }

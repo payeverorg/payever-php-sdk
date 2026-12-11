@@ -3,6 +3,7 @@
 namespace Payever\Tests\Unit\Payever\Core\Http;
 
 use Payever\Sdk\Core\Base\MessageEntity;
+use Payever\Sdk\Core\Helper\StringHelper;
 
 abstract class AbstractRequestEntityTestCase extends AbstractMessageEntityTestCase
 {
@@ -23,13 +24,18 @@ abstract class AbstractRequestEntityTestCase extends AbstractMessageEntityTestCa
      */
     protected function assertRequestEntityInvalid(MessageEntity $entity)
     {
-        $required = $entity->getRequired();
+        $required = $entity->getRequiredFields();
 
         if (!empty($required)) {
             foreach ($required as $field) {
                 $innerEntity = clone $entity;
 
-                $innerEntity->offsetSet($field, null);
+                $property = new \ReflectionProperty(
+                    $innerEntity,
+                    $innerEntity::UNDERSCORE_ON_SERIALIZATION ? StringHelper::camelize($field) : $field
+                );
+                $property->setAccessible(true);
+                $property->setValue($innerEntity, null);
                 $this->assertFalse($innerEntity->isValid());
             }
         }

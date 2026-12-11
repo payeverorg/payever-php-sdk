@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Http
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -14,53 +14,35 @@
 namespace Payever\Sdk\Core\Http;
 
 use Payever\Sdk\Engine;
+use Payever\Sdk\Core\Enum\MediaType;
 use Payever\Sdk\Core\Http\MessageEntity\RequestEntity;
 use Payever\Sdk\Core\Http\MessageEntity\ResponseEntity;
 
 /**
  * This class represents Request Builder
  * RequestBuilder helps create HTTP requests by configuring the URL, method, headers, and parameters
- *
- * @SuppressWarnings(PHPMD.StaticAccess)
- * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
 class RequestBuilder
 {
-    const IDEMPOTENCY_HEADER = 'idempotency-key';
-    const FORCE_RETRY_HEADER = 'x-payever-force-retry';
+    public const IDEMPOTENCY_HEADER = 'idempotency-key';
+    public const FORCE_RETRY_HEADER = 'x-payever-force-retry';
 
-    /** @var null|string $url */
-    protected $url;
-
-    /** @var string $method */
-    protected $method = Request::METHOD_GET;
-
-    /** @var array $headers */
-    protected $headers = [];
-
-    /** @var array $params */
-    protected $params = [];
-
-    /** @var string $protocolVersion */
-    protected $protocolVersion = CURL_HTTP_VERSION_1_1;
-
-    /** @var RequestEntity $requestEntity */
-    protected $requestEntity;
-
-    /** @var ResponseEntity $responseEntity */
-    protected $responseEntity;
+    /** @var Request $request */
+    protected $request;
 
     /**
-     * @param string $url
-     * @param string $method
+     * @param string|null $url
+     * @param string      $method One of Request::getMethods().
+     *
+     * @throws \InvalidArgumentException If the HTTP method is not supported.
      */
-    public function __construct($url = null, $method = Request::METHOD_GET)
+    public function __construct(?string $url = null, string $method = Request::METHOD_GET)
     {
-        $this->method = $method;
-        $this->url = $url;
-        $this->requestEntity = new RequestEntity();
-        $this->responseEntity = new ResponseEntity();
-        $this->headers = $this->getDefaultHeaders();
+        $this->request = new Request();
+
+        $this->setUrl($url);
+        $this->setMethod($method);
+        $this->addDefaultHeaders();
     }
 
     /**
@@ -70,7 +52,7 @@ class RequestBuilder
      *
      * @return self
      */
-    public static function get($url = null)
+    public static function get(?string $url = null): self
     {
         return new static($url, Request::METHOD_GET);
     }
@@ -82,7 +64,7 @@ class RequestBuilder
      *
      * @return self
      */
-    public static function post($url = null)
+    public static function post(?string $url = null): self
     {
         return new static($url, Request::METHOD_POST);
     }
@@ -94,7 +76,7 @@ class RequestBuilder
      *
      * @return self
      */
-    public static function put($url = null)
+    public static function put(?string $url = null): self
     {
         return new static($url, Request::METHOD_PUT);
     }
@@ -106,7 +88,7 @@ class RequestBuilder
      *
      * @return self
      */
-    public static function patch($url = null)
+    public static function patch(?string $url = null): self
     {
         return new static($url, Request::METHOD_PATCH);
     }
@@ -118,7 +100,7 @@ class RequestBuilder
      *
      * @return self
      */
-    public static function delete($url = null)
+    public static function delete(?string $url = null): self
     {
         return new static($url, Request::METHOD_DELETE);
     }
@@ -128,285 +110,31 @@ class RequestBuilder
      *
      * @return Request
      */
-    public function build()
+    public function build(): Request
     {
-        $request = new Request();
-
-        $request
-            ->setUrl($this->getUrl())
-            ->setMethod($this->getMethod())
-            ->setHeaders($this->getHeaders())
-            ->setParams($this->getParams())
-            ->setProtocolVersion($this->getProtocolVersion())
-            ->setRequestEntity($this->getRequestEntity())
-            ->setResponseEntity($this->getResponseEntity())
-            ;
-
-        $request->getRequestEntity()->load($request->getParams());
-
-        return $request;
-    }
-
-    /**
-     * Adds Header to Headers array
-     *
-     * @param string      $name
-     * @param string|null $value
-     *
-     * @return $this
-     */
-    public function addHeader($name, $value = null)
-    {
-        $this->headers[$name] = $value;
-
-        return $this;
-    }
-
-    /**
-     * Adds Header from a string
-     *
-     * @param string $string
-     *
-     * @return $this
-     */
-    public function addRawHeader($string)
-    {
-        $pieces = explode(':', $string, 2);
-
-        $this->addHeader($pieces[0], $pieces[1]);
-
-        return $this;
-    }
-
-    /**
-     * Replaces Headers with given array
-     *
-     * @param array $headers
-     *
-     * @return $this
-     */
-    public function setHeaders($headers)
-    {
-        $this->headers = $headers;
-
-        return $this;
-    }
-
-    /**
-     * Returns Header value from Headers array with given name
-     *
-     * @param string $name
-     *
-     * @return bool|string
-     */
-    public function getHeader($name)
-    {
-        if ($this->containsHeader($name)) {
-            return $this->headers[$name];
-        }
-
-        return false;
-    }
-
-    /**
-     * Returns Headers array
-     *
-     * @return array
-     */
-    public function getHeaders()
-    {
-        return $this->headers;
-    }
-
-    /**
-     * Cleans Headers array
-     *
-     * @return $this
-     */
-    public function cleanHeaders()
-    {
-        $this->headers = [];
-
-        return $this;
-    }
-
-    /**
-     * Returns if the Header with given name is set
-     *
-     * @param string $name
-     *
-     * @return bool
-     */
-    public function containsHeader($name)
-    {
-        return isset($this->headers[$name]);
-    }
-
-    /**
-     * Removes Header with given name from Headers array
-     *
-     * @param string $name
-     *
-     * @return $this
-     */
-    public function removeHeader($name)
-    {
-        unset($this->headers[$name]);
-
-        return $this;
-    }
-
-    /**
-     * Adds Param to Params array
-     *
-     * @param string      $name
-     * @param string|null $value
-     *
-     * @return $this
-     */
-    public function addParam($name, $value = null)
-    {
-        $this->params[$name] = $value;
-
-        return $this;
-    }
-
-    /**
-     * Replaces Params with given array
-     *
-     * @param array $params
-     *
-     * @return $this
-     */
-    public function setParams($params)
-    {
-        $this->params = $params;
-
-        return $this;
-    }
-
-    /**
-     * Returns Param value from Params array with given name
-     *
-     * @param string $name
-     *
-     * @return bool|string
-     */
-    public function getParam($name)
-    {
-        if ($this->containsParam($name)) {
-            return $this->params[$name];
-        }
-
-        return false;
-    }
-
-    /**
-     * Returns Params array
-     *
-     * @return array
-     */
-    public function getParams()
-    {
-        return $this->params;
-    }
-
-    /**
-     * Cleans Params array
-     *
-     * @return $this
-     */
-    public function cleanParams()
-    {
-        $this->params = [];
-
-        return $this;
-    }
-
-    /**
-     * Returns if the Param with given name is set
-     *
-     * @param string $name
-     *
-     * @return bool
-     */
-    public function containsParam($name)
-    {
-        return isset($this->params[$name]);
-    }
-
-    /**
-     * Removes Param with given name from Params array
-     *
-     * @param string $name
-     *
-     * @return $this
-     */
-    public function removeParam($name)
-    {
-        unset($this->params[$name]);
-
-        return $this;
-    }
-
-    /**
-     * Sets URL
-     *
-     * @param string $url
-     *
-     * @return $this
-     */
-    public function setUrl($url)
-    {
-        $this->url = $url;
-
-        return $this;
+        return clone $this->request;
     }
 
     /**
      * Returns URL
      *
-     * @return string
+     * @return string|null
      */
-    public function getUrl()
+    public function getUrl(): ?string
     {
-        return $this->url;
+        return $this->request->getUrl();
     }
 
     /**
-     * Sets Http Method
+     * Sets URL
      *
-     * @param string $method
-     *
-     * @return $this
-     */
-    public function setMethod($method = Request::METHOD_GET)
-    {
-        if (in_array($method, self::getMethods())) {
-            $this->method = $method;
-        }
-
-        return $this;
-    }
-
-    /**
-     * Send payload as application/x-www-form-urlencoded
+     * @param string|null $url
      *
      * @return $this
      */
-    public function setFormUrlencoded()
+    public function setUrl(?string $url): self
     {
-        $this->addHeader('Content-Type', 'application/x-www-form-urlencoded');
-
-        return $this;
-    }
-
-    /**
-     * Send payload as JSON string
-     */
-    public function contentTypeIsJson()
-    {
-        $this->addHeader('Content-Type', 'application/json');
+        $this->request->setUrl($url);
 
         return $this;
     }
@@ -416,45 +144,88 @@ class RequestBuilder
      *
      * @return string
      */
-    public function getMethod()
+    public function getMethod(): string
     {
-        return $this->method;
+        return $this->request->getMethod();
     }
 
     /**
-     * Returns available Http Methods
+     * Sets Http Method
      *
-     * @return array
-     */
-    public static function getMethods()
-    {
-        return Request::getMethods();
-    }
-
-    /**
-     * Sets Request Entity
-     *
-     * @param RequestEntity $requestEntity
+     * @param string $method One of Request::getMethods(), case-insensitive.
      *
      * @return $this
+     *
+     * @throws \InvalidArgumentException If the HTTP method is not supported.
      */
-    public function setRequestEntity($requestEntity)
+    public function setMethod(string $method = Request::METHOD_GET): self
     {
-        $this->requestEntity = $requestEntity;
+        $this->request->setMethod($method);
 
         return $this;
     }
 
     /**
-     * Sets ResponseInterface Entity
+     * Get Protocol version
      *
-     * @param ResponseEntity $responseEntity
+     * @return string One of Request::PROTOCOL_VERSIONS, e.g. '1.1'.
+     */
+    public function getProtocolVersion(): string
+    {
+        return $this->request->getProtocolVersion();
+    }
+
+    /**
+     * Set Protocol Version
+     *
+     * @param string $protocolVersion One of Request::PROTOCOL_VERSIONS, e.g. '1.1'.
+     *
+     * @return $this
+     *
+     * @throws \InvalidArgumentException If the protocol version is not supported.
+     */
+    public function setProtocolVersion(string $protocolVersion): self
+    {
+        $this->request->setProtocolVersion($protocolVersion);
+
+        return $this;
+    }
+
+    /**
+     * Returns Headers array
+     *
+     * @return array
+     */
+    public function getHeaders(): array
+    {
+        return $this->request->getHeaders();
+    }
+
+    /**
+     * Adds a header, replacing any header of the same name in any letter case
+     *
+     * @param string      $name
+     * @param string|null $value
      *
      * @return $this
      */
-    public function setResponseEntity($responseEntity)
+    public function addHeader(string $name, ?string $value = null): self
     {
-        $this->responseEntity = $responseEntity;
+        $this->request->addHeader($name, $value);
+
+        return $this;
+    }
+
+    /**
+     * Removes the header with the given name, in any letter case
+     *
+     * @param string $name
+     *
+     * @return $this
+     */
+    public function removeHeader(string $name): self
+    {
+        $this->request->removeHeader($name);
 
         return $this;
     }
@@ -464,61 +235,77 @@ class RequestBuilder
      *
      * @return RequestEntity
      */
-    public function getRequestEntity()
+    public function getRequestEntity(): RequestEntity
     {
-        return $this->requestEntity;
+        return $this->request->getRequestEntity();
     }
 
     /**
-     * Returns ResponseInterface Entity used
+     * Sets Request Entity
      *
-     * @return ResponseEntity
-     */
-    public function getResponseEntity()
-    {
-        return $this->responseEntity;
-    }
-
-    /**
-     * Get Protocol version
-     *
-     * @return string
-     */
-    public function getProtocolVersion()
-    {
-        return $this->protocolVersion;
-    }
-
-    /**
-     * Set Protocol Version
-     *
-     * @param string $protocolVersion
+     * @param RequestEntity $requestEntity
      *
      * @return $this
      */
-    public function setProtocolVersion($protocolVersion)
+    public function setRequestEntity(RequestEntity $requestEntity): self
     {
-        $this->protocolVersion = $protocolVersion;
+        $this->request->setRequestEntity($requestEntity);
 
         return $this;
     }
 
     /**
-     * @return array
+     * Returns Response Entity used
+     *
+     * @return ResponseEntity
      */
-    public function getDefaultHeaders()
+    public function getResponseEntity(): ResponseEntity
     {
-        return [
-            'User-agent' => sprintf('payever PHP SDK v%s / cURL client', Engine::SDK_VERSION),
-        ];
+        return $this->request->getResponseEntity();
     }
 
     /**
-     * @param string $value
+     * Sets ResponseInterface Entity
+     *
+     * @param ResponseEntity $responseEntity
      *
      * @return $this
      */
-    public function addIdempotencyHeader($value)
+    public function setResponseEntity(ResponseEntity $responseEntity): self
+    {
+        $this->request->setResponseEntity($responseEntity);
+
+        return $this;
+    }
+
+    /**
+     * Send payload as JSON string
+     */
+    public function setContentTypeJson(): self
+    {
+        $this->addHeader('Content-Type', MediaType::JSON);
+
+        return $this;
+    }
+
+    /**
+     * Send payload as application/x-www-form-urlencoded
+     *
+     * @return $this
+     */
+    public function setContentTypeFormUrlencoded(): self
+    {
+        $this->addHeader('Content-Type', MediaType::FORM_URLENCODED);
+
+        return $this;
+    }
+
+    /**
+     * @param string|null $value
+     *
+     * @return $this
+     */
+    public function addIdempotencyHeader(?string $value): self
     {
         if (!empty($value)) {
             $this->addHeader(self::IDEMPOTENCY_HEADER, $value);
@@ -528,16 +315,26 @@ class RequestBuilder
     }
 
     /**
-     * @param string $value
+     * @param string|null $value
      *
      * @return $this
      */
-    public function addForceRetryHeader($value)
+    public function addForceRetryHeader(?string $value): self
     {
         if (!empty($value)) {
             $this->addHeader(self::FORCE_RETRY_HEADER, $value);
         }
 
         return $this;
+    }
+
+    /**
+     * Adds the headers every request starts with
+     *
+     * @return $this
+     */
+    protected function addDefaultHeaders(): self
+    {
+        return $this->addHeader('User-agent', sprintf('payever PHP SDK v%s / cURL client', Engine::SDK_VERSION));
     }
 }

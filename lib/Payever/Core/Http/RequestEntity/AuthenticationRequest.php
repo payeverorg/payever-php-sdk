@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  RequestEntity
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -53,7 +53,7 @@ class AuthenticationRequest extends RequestEntity
     /**
      * {@inheritdoc}
      */
-    public function getRequired()
+    public function getRequiredFields(): array
     {
         $required = [
             'scope',
@@ -62,7 +62,7 @@ class AuthenticationRequest extends RequestEntity
             'grant_type',
         ];
 
-        if ($this->grantType == OauthTokenInterface::GRAND_TYPE_REFRESH_TOKEN) {
+        if ($this->grantType === OauthTokenInterface::GRAND_TYPE_REFRESH_TOKEN) {
             $required[] = 'refresh_token';
         }
 
@@ -72,11 +72,11 @@ class AuthenticationRequest extends RequestEntity
     /**
      * {@inheritdoc}
      */
-    public function isValid()
+    public function isValid(): bool
     {
         return parent::isValid() &&
-            in_array($this->scope, OauthToken::getScopes()) &&
-            in_array($this->grantType, OauthToken::getGrandTypes())
+            in_array($this->scope, OauthToken::getScopes(), true) &&
+            in_array($this->grantType, OauthToken::getGrandTypes(), true)
         ;
     }
 }

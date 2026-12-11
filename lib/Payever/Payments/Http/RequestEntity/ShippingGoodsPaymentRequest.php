@@ -1,18 +1,19 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  RequestEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Payments\Http\RequestEntity;
 
+use Payever\Sdk\Core\Enum\FieldType;
 use Payever\Sdk\Core\Http\MessageEntity\RequestEntity;
 use Payever\Sdk\Payments\Http\RequestEntity\Action\PaymentItemEntity;
 use Payever\Sdk\Payments\Http\RequestEntity\Action\ShippingDetailsEntity;
@@ -22,10 +23,11 @@ use Payever\Sdk\Payments\Http\RequestEntity\Action\ShippingDetailsEntity;
  *
  * @method float                 getAmount()
  * @method $this                 setAmount(float $amount)
- * @method float                 getDeliveryFee()
+ * @method float|null            getDeliveryFee()
+ * @method $this                 setDeliveryFee(float|int|string|null $deliveryFee)
  * @method string                getReason()
  * @method $this                 setReason(string $reason)
- * @method array                 getPaymentItems()
+ * @method PaymentItemEntity[]   getPaymentItems()
  * @method ShippingDetailsEntity getShippingDetails()
  * @method string                getInvoiceId()
  * @method $this                 setInvoiceId(string $invoiceId)
@@ -33,6 +35,10 @@ use Payever\Sdk\Payments\Http\RequestEntity\Action\ShippingDetailsEntity;
  * @method $this                 setInvoiceUrl(string $invoiceUrl)
  * @method string                getPoNumber()
  * @method $this                 setPoNumber(string $poNumber)
+ * @method string                getReference()
+ * @method $this                 setReference(string $reference)
+ * @method $this                 setPaymentItems(PaymentItemEntity[]|array|null $paymentItems)
+ * @method $this                 setShippingDetails(ShippingDetailsEntity|array|\stdClass $shippingDetails)
  */
 class ShippingGoodsPaymentRequest extends RequestEntity
 {
@@ -60,87 +66,19 @@ class ShippingGoodsPaymentRequest extends RequestEntity
     /** @var string $poNumber */
     protected $poNumber;
 
-    /**
-     * Sets Payment Items
-     *
-     * @param array|string $paymentItems
-     *
-     * @return $this
-     */
-    public function setPaymentItems($paymentItems)
-    {
-        if (!$paymentItems) {
-            return $this;
-        }
-
-        if (is_string($paymentItems)) {
-            $paymentItems = json_decode($paymentItems);
-        }
-
-        if (!is_array($paymentItems)) {
-            return $this;
-        }
-
-        $this->paymentItems = [];
-
-        foreach ($paymentItems as $item) {
-            $this->paymentItems[] = new PaymentItemEntity($item);
-        }
-
-        return $this;
-    }
-
-    /**
-     * Sets shipping details
-     *
-     * @param ShippingDetailsEntity|string $shippingDetails
-     *
-     * @return $this
-     */
-    public function setShippingDetails($shippingDetails)
-    {
-        if (!$shippingDetails) {
-            return $this;
-        }
-
-        if (is_string($shippingDetails)) {
-            $shippingDetails = json_decode($shippingDetails);
-        }
-
-        if (!is_array($shippingDetails) && !is_object($shippingDetails)) {
-            return $this;
-        }
-
-        $this->shippingDetails = new ShippingDetailsEntity($shippingDetails);
-
-        return $this;
-    }
+    /** @var string $reference */
+    protected $reference;
 
     /**
      * {@inheritdoc}
      */
-    public function isValid()
+    protected function getFieldTypes(): array
     {
-        if (is_array($this->paymentItems)) {
-            foreach ($this->paymentItems as $item) {
-                if (!$item instanceof PaymentItemEntity || !$item->isValid()) {
-                    return false;
-                }
-            }
-        }
-
-        return parent::isValid() && (!$this->paymentItems || is_array($this->paymentItems));
-    }
-
-    /**
-     * @param mixed $deliveryFee
-     *
-     * @return $this
-     */
-    public function setDeliveryFee($deliveryFee)
-    {
-        $this->deliveryFee = (float)$deliveryFee;
-
-        return $this;
+        return [
+            'amount' => FieldType::FLOAT,
+            'deliveryFee' => FieldType::FLOAT,
+            'paymentItems' => [PaymentItemEntity::class],
+            'shippingDetails' => ShippingDetailsEntity::class,
+        ];
     }
 }

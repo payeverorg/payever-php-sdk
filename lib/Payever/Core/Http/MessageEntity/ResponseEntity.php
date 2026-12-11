@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  MessageEntity
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -18,19 +18,24 @@ use Payever\Sdk\Core\Base\MessageEntity;
 /**
  * This class represents Response Entity
  *
- * @method CallEntity   getCall()
- * @method string       getError()
- * @method string       getErrorDescription()
- * @method ResultEntity getResult()
+ * @method CallEntity        getCall()
+ * @method string            getError()
+ * @method string            getErrorDescription()
+ * @method ResultEntity      getResult()
+ * @method $this             setCall(CallEntity|array|object|null $call)
+ * @method $this             setResult(ResultEntity|array|object|null $result)
  *
  * @SuppressWarnings(PHPMD.NumberOfChildren)
+ * @SuppressWarnings(PHPMD.StaticAccess)
  */
 class ResponseEntity extends MessageEntity
 {
-    /** @var CallEntity $call */
+    public const EMPTY_ENTITY_ON_NULL = true;
+
+    /** @var CallEntity|null $call */
     protected $call;
 
-    /** @var ResultEntity|array $result */
+    /** @var ResultEntity|array|null $result */
     protected $result;
 
     /** @var string $error */
@@ -40,51 +45,65 @@ class ResponseEntity extends MessageEntity
     protected $errorDescription;
 
     /**
-     * Sets Call Entity
-     *
-     * @param array $call
+     * {@inheritdoc}
      */
-    public function setCall($call)
+    protected function getFieldTypes(): array
     {
-        $this->call = new CallEntity($call);
-    }
-
-    /**
-     * Sets Result Entity
-     *
-     * @param array $result
-     */
-    public function setResult($result)
-    {
-        $this->result = new ResultEntity($result);
+        return [
+            'call' => CallEntity::class,
+            'result' => ResultEntity::class,
+        ];
     }
 
     /**
      * Sets Error Property
      *
-     * @param array|string $error
+     * @param array|object|string $error
+     *
+     * @return $this
      */
-    public function setError($error)
+    public function setError($error): self
     {
-        if (is_array($error)) {
+        if (is_array($error) || is_object($error)) {
             $error = json_encode($error);
         }
 
         $this->error = $error;
+
+        return $this;
+    }
+
+    /**
+     * @param mixed  $data
+     * @param string $key
+     *
+     * @return bool
+     */
+    public function hasKey($data, string $key): bool
+    {
+        if (is_object($data)) {
+            return property_exists($data, $key);
+        }
+
+        return is_array($data) && array_key_exists($key, $data);
     }
 
     /**
      * Sets ErrorDescription Property
      *
-     * @param array|string $errorDescription
+     * @param array|object|string $errorDescription
+     *
+     * @return $this
      */
-    public function setErrorDescription($errorDescription)
+    public function setErrorDescription($errorDescription): self
     {
-        if (is_array($errorDescription)) {
+        if (is_array($errorDescription) || is_object($errorDescription)) {
             $errorDescription = json_encode($errorDescription);
         }
 
         $this->errorDescription = $errorDescription;
+
+        return $this;
     }
 
     /**
@@ -92,7 +111,7 @@ class ResponseEntity extends MessageEntity
      *
      * @return bool
      */
-    public function isSuccessful()
+    public function isSuccessful(): bool
     {
         return empty($this->error);
     }
@@ -102,21 +121,8 @@ class ResponseEntity extends MessageEntity
      *
      * @return bool
      */
-    public function isFailed()
+    public function isFailed(): bool
     {
         return !$this->isSuccessful();
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function isValid()
-    {
-        return parent::isValid() &&
-            (!$this->call || ($this->call instanceof CallEntity && $this->call->isValid())) &&
-            (
-                !$this->result || ($this->result instanceof ResultEntity && $this->result->isValid())
-                || is_array($this->result)
-            );
     }
 }

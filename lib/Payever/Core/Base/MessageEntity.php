@@ -1,20 +1,25 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Base
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Core\Base;
 
-use Exception;
+use BadMethodCallException;
+use InvalidArgumentException;
+use LogicException;
+use Payever\Sdk\Core\Enum\FieldType;
 use Payever\Sdk\Core\Helper\StringHelper;
+use Payever\Sdk\Core\Validation\EntityValidator;
+use UnexpectedValueException;
 
 /**
  * Class implements and describes functions of Message Entity
@@ -22,12 +27,17 @@ use Payever\Sdk\Core\Helper\StringHelper;
  * @SuppressWarnings(PHPMD.NumberOfChildren)
  * @SuppressWarnings(PHPMD.StaticAccess)
  */
-abstract class MessageEntity implements MessageEntityInterface, \ArrayAccess
+abstract class MessageEntity implements MessageEntityInterface
 {
     /**
      * Whether entity fields must be underscored when converting to array/json
      */
-    const UNDERSCORE_ON_SERIALIZATION = true;
+    public const UNDERSCORE_ON_SERIALIZATION = true;
+
+    /**
+     * Whether magic getters return an empty entity instead of null for entity fields
+     */
+    public const EMPTY_ENTITY_ON_NULL = false;
 
     /**
      * {@inheritdoc}
@@ -40,10 +50,61 @@ abstract class MessageEntity implements MessageEntityInterface, \ArrayAccess
     }
 
     /**
-     * {@inheritdoc}
+     * Set/Get attribute wrapper; a setter called without a value changes nothing.
+     *
+     * @param string $method
+     * @param array  $args
+     *
+     * @return $this|mixed
      */
-    public function load($data)
+    public function __call(string $method, array $args)
     {
+        $property = $this->resolveProperty(lcfirst(substr($method, 3)));
+
+        switch (substr($method, 0, 3)) {
+            case 'get':
+                return $property !== null ? $this->getFieldValue($property) : null;
+            case 'set':
+                if (!$args) {
+                    return $this;
+                }
+                if ($property !== null) {
+                    $this->{$property} = $this->convertField($property, $args[0]);
+                }
+
+                return $this;
+        }
+
+        throw new BadMethodCallException(
+            sprintf('Call to undefined method %s::%s()', static::class, $method)
+        );
+    }
+
+    /**
+     * Implements magic method __toString()
+     *
+     * @return string
+     */
+    public function __toString(): string
+    {
+        try {
+            return $this->toString();
+        } catch (UnexpectedValueException $exception) {
+            return '';
+        }
+    }
+
+    /**
+     * {@inheritdoc}
+     *
+     * @throws InvalidArgumentException If the data is not an array or an object.
+     */
+    public function load($data): MessageEntityInterface
+    {
+        if (!is_array($data) && !is_object($data)) {
+            throw new InvalidArgumentException(sprintf('Invalid data for %s', static::class));
+        }
+
         foreach ($data as $key => $value) {
             $function = StringHelper::camelize('set_' . $key);
 
@@ -56,27 +117,17 @@ abstract class MessageEntity implements MessageEntityInterface, \ArrayAccess
     /**
      * {@inheritdoc}
      *
-     * @throws \Exception
+     * @throws UnexpectedValueException If the entity cannot be JSON-encoded.
      */
-    public function toString()
+    public function toString(): string
     {
-        $result = json_encode($this->toArray());
-
-        if (JSON_ERROR_NONE !== json_last_error()) {
-            $error = function_exists('json_last_error_msg') ? json_last_error_msg() : json_last_error();
-
-            throw new Exception('Json serialization error: ' . $error);
-        }
-
-        return $result;
+        return StringHelper::jsonEncode($this->toArray());
     }
 
     /**
      * {@inheritdoc}
-     *
-     * @SuppressWarnings(PHPMD.ElseExpression)
      */
-    public function toArray($object = null)
+    public function toArray($object = null): array
     {
         $result = [];
 
@@ -85,23 +136,15 @@ abstract class MessageEntity implements MessageEntityInterface, \ArrayAccess
         }
 
         foreach ($object as $property => $value) {
-            if (is_null($value)) {
+            if ($value === null) {
                 continue;
             }
 
-            if (static::UNDERSCORE_ON_SERIALIZATION && !is_integer($property)) {
+            if (static::UNDERSCORE_ON_SERIALIZATION && !is_int($property)) {
                 $property = StringHelper::underscore($property);
             }
 
-            if (is_array($value)) {
-                $result[$property] = $this->toArray($value);
-            } elseif ($value instanceof MessageEntity) {
-                $result[$property] = $value->toArray();
-            } elseif ($value instanceof \DateTime) {
-                $result[$property] = $value->format(DATE_ATOM);
-            } else {
-                $result[$property] = $value;
-            }
+            $result[$property] = $this->serializeValue($value);
         }
 
         return $result;
@@ -110,147 +153,120 @@ abstract class MessageEntity implements MessageEntityInterface, \ArrayAccess
     /**
      * {@inheritdoc}
      */
-    public function getRequired()
+    public function isValid(): bool
     {
-        return [];
+        return EntityValidator::isValid($this);
     }
 
     /**
      * {@inheritdoc}
      */
-    public function isValid()
+    public function getRequiredFields(): array
     {
-        foreach ($this->getRequired() as $property) {
-            if (static::UNDERSCORE_ON_SERIALIZATION) {
-                $property = StringHelper::camelize($property);
-            }
-
-            if ($this->{$property} === null) {
-                return false;
-            }
-        }
-
-        return true;
+        return [];
     }
 
     /**
-     * Implements magic method __toString()
+     * Returns the types that magic setters convert property values to, see FieldType.
+     * Explicit setters take priority; properties not listed here are stored as given.
      *
-     * @return string
-     *
-     * @throws Exception
+     * @return array<string, string|string[]> FieldType constant, Entity::class or [Entity::class]
      */
-    public function __toString()
+    protected function getFieldTypes(): array
     {
-        return $this->toString();
+        return [];
     }
 
     /**
-     * Set/Get attribute wrapper
+     * Converts a value set through a magic setter as getFieldTypes() describes.
      *
-     * @param string $method
-     * @param array  $args
-     *
-     * @return $this|bool|mixed
-     */
-    public function __call($method, $args)
-    {
-        $property = lcfirst(substr($method, 3));
-
-        switch (substr($method, 0, 3)) {
-            case 'get':
-                if (property_exists($this, $property)) {
-                    return $this->{$property};
-                }
-
-                return null;
-            case 'set':
-                if (property_exists($this, $property)) {
-                    $this->{$property} = isset($args[0]) ? $args[0] : null;
-                }
-
-                return $this;
-        }
-
-        return false;
-    }
-
-    /**
-     * Implementation of \ArrayAccess::offsetSet()
-     *
-     * @param string $offset
+     * @param string $property
      * @param mixed  $value
-     *
-     * @return void
-     *
-     * @link http://www.php.net/manual/en/arrayaccess.offsetset.php
-     */
-    #[\ReturnTypeWillChange]
-    public function offsetSet($offset, $value)
-    {
-        if (static::UNDERSCORE_ON_SERIALIZATION && !is_integer($offset)) {
-            $offset = StringHelper::camelize($offset);
-        }
-
-        $this->{$offset} = $value;
-    }
-
-    /**
-     * Implementation of \ArrayAccess::offsetExists()
-     *
-     * @param string $offset
-     *
-     * @return bool
-     *
-     * @link http://www.php.net/manual/en/arrayaccess.offsetexists.php
-     */
-    #[\ReturnTypeWillChange]
-    public function offsetExists($offset)
-    {
-        if (static::UNDERSCORE_ON_SERIALIZATION && !is_integer($offset)) {
-            $offset = StringHelper::camelize($offset);
-        }
-
-        return property_exists($this, $offset);
-    }
-
-    /**
-     * Implementation of \ArrayAccess::offsetUnset()
-     *
-     * @param string $offset
-     *
-     * @return void
-     *
-     * @link http://www.php.net/manual/en/arrayaccess.offsetunset.php
-     */
-    #[\ReturnTypeWillChange]
-    public function offsetUnset($offset)
-    {
-        if (static::UNDERSCORE_ON_SERIALIZATION && !is_integer($offset)) {
-            $offset = StringHelper::camelize($offset);
-        }
-
-        unset($this->{$offset});
-    }
-
-    /**
-     * Implementation of \ArrayAccess::offsetGet()
-     *
-     * @param string $offset
      *
      * @return mixed
      *
-     * @link http://www.php.net/manual/en/arrayaccess.offsetget.php
+     * @throws LogicException|\Exception If the field has an invalid description, see FieldType::normalize().
      */
-    #[\ReturnTypeWillChange]
-    public function offsetGet($offset)
+    protected function convertField(string $property, $value)
     {
-        if (static::UNDERSCORE_ON_SERIALIZATION && !is_integer($offset)) {
-            $offset = StringHelper::camelize($offset);
+        $field = $this->getFieldTypes()[$property] ?? null;
+        if ($field === null) {
+            return $value;
         }
 
-        if (property_exists($this, $offset)) {
-            return $this->{$offset};
+        return FieldType::convert($field, $value, static::class . '::$' . $property);
+    }
+
+    /**
+     * Returns a property value for a magic getter; an unset entity field can return a new empty entity.
+     *
+     * @param string $property
+     *
+     * @return mixed
+     */
+    private function getFieldValue(string $property)
+    {
+        $value = $this->{$property};
+        $field = $this->getFieldTypes()[$property] ?? null;
+        if ($value !== null || $field === null || !static::EMPTY_ENTITY_ON_NULL) {
+            return $value;
+        }
+
+        // Not stored, so toArray() and toString() stay unchanged
+        $field = FieldType::normalize($field, static::class . '::$' . $property);
+
+        return $field['type'] === FieldType::ENTITY ? new $field['class']() : null;
+    }
+
+    /**
+     * Converts a property value for toArray(); keys of plain arrays are data, e.g. option names, so they stay as given.
+     *
+     * @param mixed $value
+     *
+     * @return mixed
+     */
+    private function serializeValue($value)
+    {
+        if (is_array($value)) {
+            $items = array_filter($value, function ($item) {
+                return $item !== null;
+            });
+
+            return array_map(function ($item) {
+                return $this->serializeValue($item);
+            }, $items);
+        }
+
+        if ($value instanceof MessageEntity) {
+            return $value->toArray();
+        }
+
+        if ($value instanceof \DateTime) {
+            return $value->format(DATE_ATOM);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Returns the property behind a magic getter or setter. This is the camelCase name or, if properties keep
+     * their JSON names (UNDERSCORE_ON_SERIALIZATION = false), the snake_case one.
+     *
+     * @param string $property The camelCase name from the method.
+     *
+     * @return string|null Null if the entity has no such property.
+     */
+    private function resolveProperty(string $property): ?string
+    {
+        if (property_exists($this, $property)) {
+            return $property;
+        }
+
+        if (!static::UNDERSCORE_ON_SERIALIZATION) {
+            $underscored = StringHelper::underscore($property);
+            if (property_exists($this, $underscored)) {
+                return $underscored;
+            }
         }
 
         return null;

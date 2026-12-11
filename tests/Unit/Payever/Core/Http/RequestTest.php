@@ -29,14 +29,11 @@ class RequestTest extends TestCase
 
     /**
      * @param string $key
-     * @param mixed $value
+     * @param mixed  $value
      *
      * @see \Payever\Sdk\Core\Http\Request::addHeader()
      * @see \Payever\Sdk\Core\Http\Request::removeHeader()
-     * @see \Payever\Sdk\Core\Http\Request::getHeader()
      * @see \Payever\Sdk\Core\Http\Request::getHeaders()
-     * @see \Payever\Sdk\Core\Http\Request::cleanHeaders()
-     * @see \Payever\Sdk\Core\Http\Request::containsHeader()
      *
      * @dataProvider keyValueDataProvider
      */
@@ -44,62 +41,13 @@ class RequestTest extends TestCase
     {
         $this->assertEmpty($this->request->getHeaders());
 
-        $this->assertFalse($this->request->containsHeader($key));
-
         $this->request->addHeader($key, $value);
 
-        $this->assertTrue($this->request->containsHeader($key));
-        $this->assertEquals($value, $this->request->getHeader($key));
-        $this->assertEquals(array($key . ': ' . $value), $this->request->getHeaders());
+        $this->assertEquals([$key => $value], $this->request->getHeaders());
 
         $this->request->removeHeader($key);
 
-        $this->assertFalse($this->request->getHeader($key));
         $this->assertEmpty($this->request->getHeaders());
-
-        $this->request->addHeader($key, $value);
-        $this->request->cleanHeaders();
-
-        $this->assertEmpty($this->request->getHeaders());
-    }
-
-    /**
-     * @param string $key
-     * @param mixed $value
-     *
-     * @see \Payever\Sdk\Core\Http\Request::addParam()
-     * @see \Payever\Sdk\Core\Http\Request::removeParam()
-     * @see \Payever\Sdk\Core\Http\Request::getParam()
-     * @see \Payever\Sdk\Core\Http\Request::getParams()
-     * @see \Payever\Sdk\Core\Http\Request::cleanParams()
-     * @see \Payever\Sdk\Core\Http\Request::containsParam()
-     * @see \Payever\Sdk\Core\Http\Request::setParams()
-     *
-     * @dataProvider keyValueDataProvider
-     */
-    public function testParams($key, $value)
-    {
-        $this->assertEmpty($this->request->getParams());
-        $this->assertFalse($this->request->containsParam($key));
-
-        $this->request->addParam($key, $value);
-
-        $this->assertTrue($this->request->containsParam($key));
-        $this->assertEquals($value, $this->request->getParam($key));
-        $this->assertEquals(array($key => $value), $this->request->getParams());
-
-        $this->request->removeParam($key);
-
-        $this->assertFalse($this->request->getParam($key));
-        $this->assertEmpty($this->request->getParams());
-
-        $this->request->addParam($key, $value);
-        $this->request->cleanParams();
-
-        $this->assertEmpty($this->request->getParams());
-
-        $this->request->setParams(array($key => $value));
-        $this->assertEquals(array($key => $value), $this->request->getParams());
     }
 
     /**
@@ -121,7 +69,7 @@ class RequestTest extends TestCase
      */
     public function testHttpMethod()
     {
-        $this->assertEquals(array('GET', 'POST'), Request::getMethods());
+        $this->assertSame(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], Request::getMethods());
 
         $this->assertEquals(Request::METHOD_GET, $this->request->getMethod());
 
@@ -155,7 +103,7 @@ class RequestTest extends TestCase
      */
     public function testRequestEntity()
     {
-        $this->assertNull($this->request->getRequestEntity());
+        $this->assertInstanceOf(RequestEntity::class, $this->request->getRequestEntity());
 
         $reqEntity = $this->getMockBuilder(RequestEntity::class)->getMock();
 
@@ -170,7 +118,7 @@ class RequestTest extends TestCase
      */
     public function testResponseEntity()
     {
-        $this->assertNull($this->request->getResponseEntity());
+        $this->assertInstanceOf(ResponseEntity::class, $this->request->getResponseEntity());
 
         $respEntity = $this->getMockBuilder(ResponseEntity::class)->getMock();
 

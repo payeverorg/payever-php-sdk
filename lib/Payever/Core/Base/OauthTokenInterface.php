@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Base
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -18,71 +18,71 @@ namespace Payever\Sdk\Core\Base;
  */
 interface OauthTokenInterface
 {
-    const SCOPE_CREATE_PAYMENT  = 'API_CREATE_PAYMENT';
+    public const SCOPE_CREATE_PAYMENT  = 'API_CREATE_PAYMENT';
 
-    const SCOPE_PAYMENT_INFO    = 'API_PAYMENT_INFO';
+    public const SCOPE_PAYMENT_INFO    = 'API_PAYMENT_INFO';
 
-    const SCOPE_PAYMENT_ACTIONS = 'API_PAYMENT_ACTIONS';
+    public const SCOPE_PAYMENT_ACTIONS = 'API_PAYMENT_ACTIONS';
 
-    const GRAND_TYPE_OBTAIN_TOKEN  = 'http://www.payever.de/api/payment';
+    public const GRAND_TYPE_OBTAIN_TOKEN  = 'http://www.payever.de/api/payment';
 
-    const GRAND_TYPE_REFRESH_TOKEN = 'refresh_token';
+    public const GRAND_TYPE_REFRESH_TOKEN = 'refresh_token';
 
     /**
      * Returns access token
      *
-     * @return string
+     * @return string|null
      */
-    public function getAccessToken();
+    public function getAccessToken(): ?string;
 
     /**
      * Returns refresh token
      *
-     * @return string
+     * @return string|null
      */
-    public function getRefreshToken();
+    public function getRefreshToken(): ?string;
 
     /**
      * Returns time in seconds till expiration
      *
      * @return int
      */
-    public function getExpiresIn();
+    public function getExpiresIn(): int;
 
     /**
      * Returns the scope of the token
      *
-     * @return string
+     * @return string|null
      */
-    public function getScope();
+    public function getScope(): ?string;
 
     /**
      * Returns available scopes
      *
      * @return array
      */
-    public static function getScopes();
+    public static function getScopes(): array;
 
     /**
      * Returns available Grand Types
      *
      * @return array
      */
-    public static function getGrandTypes();
+    public static function getGrandTypes(): array;
 
     /**
      * Returns when the token was obtained
      *
      * @return int UNIX timestamp
      */
-    public function getCreatedAt();
+    public function getCreatedAt(): int;
 
     /**
      * Returns when the token was updated
      *
-     * @return int UNIX timestamp
+     * @return int|null UNIX timestamp.
      */
-    public function getUpdatedAt();
+    public function getUpdatedAt(): ?int;
 
     /**
      * Sets token update time
@@ -91,42 +91,35 @@ interface OauthTokenInterface
      *
      * @return $this
      */
-    public function setUpdatedAt($updatedAt = null);
+    public function setUpdatedAt(?int $updatedAt = null): OauthTokenInterface;
 
     /**
      * Returns params hashsum
      *
      * @return string
      */
-    public function getHash();
+    public function getHash(): string;
 
     /**
      * Returns array with OauthToken Params
      *
      * @return array
      */
-    public function getParams();
-
-    /**
-     * Returns authorization string to be used in HTTP Header
-     *
-     * @return string
-     */
-    public function getAuthorizationString();
+    public function getParams(): array;
 
     /**
      * Checks if access token has expired
      *
      * @return bool
      */
-    public function isExpired();
+    public function isExpired(): bool;
 
     /**
      * Checks if refresh token is still valid
      *
      * @return bool
      */
-    public function isRefreshable();
+    public function isRefreshable(): bool;
 
     /**
      * Loads OauthToken data
@@ -135,5 +128,5 @@ interface OauthTokenInterface
      *
      * @return $this
      */
-    public function load($params);
+    public function load($params): OauthTokenInterface;
 }

@@ -6,6 +6,7 @@
  */
 
 use Payever\Sdk\Core\Enum\ChannelSet;
+use Payever\Sdk\Payments\Enum\PaymentIssuer;
 use Payever\Sdk\Payments\Enum\PaymentMethod;
 use Payever\Sdk\Payments\Enum\Salutation;
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\AttributesEntity;
@@ -14,7 +15,6 @@ use Payever\Sdk\Payments\Http\MessageEntity\Payment\ChannelEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\CustomerAddressEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\CustomerEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\DimensionsEntity;
-use Payever\Sdk\Payments\Http\MessageEntity\Payment\PaymentDataEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\PurchaseEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\ShippingOptionEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\UrlsEntity;
@@ -24,9 +24,9 @@ use Payever\Sdk\Payments\PaymentsApiClient;
 
 try {
     /* Initialize the payever API library. */
-    require_once '../bootstrap.php';
+    require_once __DIR__ . '/../bootstrap.php';
 
-    $paymentsApiClient = new PaymentsApiClient($clientConfiguration);
+    $paymentsApiClient = new PaymentsApiClient($connection);
 
     $channelEntity = new ChannelEntity();
     $channelEntity->setName(ChannelSet::CHANNEL_API);
@@ -55,8 +55,8 @@ try {
         ->setTotalTaxAmount(19)
         ->setQuantity(4)
         ->setDescription('product 1 description')
-        ->setImageUrl('product-1.jpg')
-        ->setProductUrl('product-1')
+        ->setImageUrl('https://local-site.dev/product-1.jpg')
+        ->setProductUrl('https://local-site.dev/product-1')
         ->setCategory('category');
 
     // Add attributes
@@ -90,11 +90,11 @@ try {
 
     $urls = new UrlsEntity();
     $urls
-        ->setSuccess('http:://local-site.dev/success?paymentId=--PAYMENT-ID--')
-        ->setPending('http:://local-site.dev/pending?paymentId=--PAYMENT-ID--')
-        ->setFailure('http:://local-site.dev/failure?paymentId=--PAYMENT-ID--')
-        ->setCancel('http:://local-site.dev/cancel?paymentId=--PAYMENT-ID--')
-        ->setNotification('http:://local-site.dev/notification?paymentId=--PAYMENT-ID--');
+        ->setSuccess('https://your.domain/success?paymentId=--PAYMENT-ID--')
+        ->setPending('https://your.domain/pending?paymentId=--PAYMENT-ID--')
+        ->setFailure('https://your.domain/failure?paymentId=--PAYMENT-ID--')
+        ->setCancel('https://your.domain/cancel')
+        ->setNotification('https://your.domain/notification?paymentId=--PAYMENT-ID--');
 
     $shippingOptionEntity = new ShippingOptionEntity();
     $shippingOptionEntity
@@ -108,14 +108,15 @@ try {
     $requestEntity
         ->setChannel($channelEntity)
         ->setReference('reference-id')
-        ->setPaymentMethod(PaymentMethod::METHOD_SANTANDER_DE_INSTALLMENT)
+        ->setPaymentMethod(PaymentMethod::METHOD_CREDIT_CARD)
+        ->setPaymentIssuer(PaymentIssuer::ISSUER_VERIFONE)
         ->setClientIp('192.168.1.1')
         ->setPurchase($purchaseEntity)
         ->setCustomer($customerEntity)
         ->setCart([$cartItem])
         ->setBillingAddress($addressEntity)
-        ->setUrls($urls)
-        ->setPaymentData(new PaymentDataEntity());
+        ->setShippingOption($shippingOptionEntity)
+        ->setUrls($urls);
 
     /* Send create payment request. */
     $createPaymentResponse = $paymentsApiClient->createPaymentRequest($requestEntity);

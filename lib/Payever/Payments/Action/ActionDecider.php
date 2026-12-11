@@ -1,31 +1,31 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Action
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Payments\Action;
 
+use InvalidArgumentException;
 use Payever\Sdk\Payments\Base\PaymentsApiClientInterface;
 use Payever\Sdk\Payments\Http\ResponseEntity\GetTransactionResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\Result\GetTransactionResult;
+use UnexpectedValueException;
 
 /**
  * This class represents payment actions used in payever API
  * The ActionDecider class manages and checks the allowed actions
- *
- * @SuppressWarnings(PHPMD.MissingImport)
  */
 class ActionDecider implements ActionDeciderInterface
 {
-    /** @var PaymentsApiClientInterface */
+    /** @var PaymentsApiClientInterface $api */
     protected $api;
 
     /**
@@ -43,14 +43,32 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isActionAllowed($paymentId, $transactionAction, $throwException = true)
+    public function isActionAllowed(string $paymentId, string $transactionAction, bool $throwException = true): bool
     {
         $this->assertArguments($transactionAction, $paymentId);
-        if (in_array($this->getPolyfillAction($transactionAction), $this->getEnabledActions($paymentId), true)) {
+
+        $transaction = $this->getTransaction($paymentId);
+
+        return $this->isActionAllowedForTransaction($transaction, $transactionAction, $throwException);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+     */
+    public function isActionAllowedForTransaction(
+        GetTransactionResult $transaction,
+        string $transactionAction,
+        bool $throwException = true
+    ): bool {
+        $this->assertTransactionAction($transactionAction);
+
+        if (in_array($transactionAction, $this->getEnabledActions($transaction), true)) {
             return true;
         }
 
-        return $this->assertFound($throwException, $transactionAction, $paymentId);
+        return $this->assertFound($throwException, $transactionAction, (string) $transaction->getId());
     }
 
     /**
@@ -61,11 +79,11 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @return bool
      *
-     * @throws \Exception when $throwException is true and target action is not allowed
+     * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isCancelAllowed($paymentId, $throwException = true)
+    public function isCancelAllowed(string $paymentId, bool $throwException = true): bool
     {
         return $this->isActionAllowed($paymentId, static::ACTION_CANCEL, $throwException);
     }
@@ -78,11 +96,11 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @return bool
      *
-     * @throws \Exception when $throwException is true and target action is not allowed
+     * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isInvoiceAllowed($paymentId, $throwException = true)
+    public function isInvoiceAllowed(string $paymentId, bool $throwException = true): bool
     {
         return $this->isActionAllowed($paymentId, static::ACTION_INVOICE, $throwException);
     }
@@ -95,11 +113,11 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @return bool
      *
-     * @throws \Exception when $throwException is true and target action is not allowed
+     * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isRefundAllowed($paymentId, $throwException = true)
+    public function isRefundAllowed(string $paymentId, bool $throwException = true): bool
     {
         return $this->isActionAllowed($paymentId, static::ACTION_REFUND, $throwException);
     }
@@ -112,11 +130,11 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @return bool
      *
-     * @throws \Exception when $throwException is true and target action is not allowed
+     * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isShippingAllowed($paymentId, $throwException = true)
+    public function isShippingAllowed(string $paymentId, bool $throwException = true): bool
     {
         return $this->isActionAllowed($paymentId, static::ACTION_SHIPPING_GOODS, $throwException);
     }
@@ -125,21 +143,33 @@ class ActionDecider implements ActionDeciderInterface
      * {@inheritDoc}
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
-     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
      */
     public function isPartialActionAllowed(
-        $paymentId,
-        $transactionAction,
-        $throwException = true
-    ) {
-        $response = $this->api->getTransactionRequest($paymentId);
+        string $paymentId,
+        string $transactionAction,
+        bool $throwException = true
+    ): bool {
+        $this->assertArguments($transactionAction, $paymentId);
 
-        /** @var GetTransactionResponse $getTransactionEntity */
-        $getTransactionEntity = $response->getResponseEntity();
+        $transaction = $this->getTransaction($paymentId);
 
-        /** @var GetTransactionResult $getTransactionResult */
-        $getTransactionResult = $getTransactionEntity->getResult();
-        $actions = $getTransactionResult->getActions();
+        return $this->isPartialActionAllowedForTransaction($transaction, $transactionAction, $throwException);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
+     * @SuppressWarnings(PHPMD.CyclomaticComplexity)
+     */
+    public function isPartialActionAllowedForTransaction(
+        GetTransactionResult $transaction,
+        string $transactionAction,
+        bool $throwException = true
+    ): bool {
+        $this->assertTransactionAction($transactionAction);
+
+        $actions = $transaction->getActions() ?: [];
 
         foreach ($actions as $action) {
             if (!is_object($action) || !isset($action->action, $action->enabled) || !(bool) $action->enabled) {
@@ -147,7 +177,7 @@ class ActionDecider implements ActionDeciderInterface
             }
 
             if (
-                $transactionAction === $this->getPolyfillAction($action->action) &&
+                $transactionAction === $action->action &&
                 property_exists($action, 'partialAllowed') &&
                 $action->partialAllowed
             ) {
@@ -159,7 +189,7 @@ class ActionDecider implements ActionDeciderInterface
             throw new ActionNotAllowedException(sprintf(
                 'Partial action "%s" is not allowed for payment id "%s"',
                 $transactionAction,
-                $paymentId
+                (string) $transaction->getId()
             ));
         }
 
@@ -174,11 +204,11 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @return bool
      *
-     * @throws \Exception when $throwException is true and target action is not allowed
+     * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isPartialCancelAllowed($paymentId, $throwException = true)
+    public function isPartialCancelAllowed(string $paymentId, bool $throwException = true): bool
     {
         return $this->isPartialActionAllowed(
             $paymentId,
@@ -195,11 +225,11 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @return bool
      *
-     * @throws \Exception when $throwException is true and target action is not allowed
+     * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isPartialInvoiceAllowed($paymentId, $throwException = true)
+    public function isPartialInvoiceAllowed(string $paymentId, bool $throwException = true): bool
     {
         return $this->isPartialActionAllowed(
             $paymentId,
@@ -216,11 +246,11 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @return bool
      *
-     * @throws \Exception when $throwException is true and target action is not allowed
+     * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isPartialRefundAllowed($paymentId, $throwException = true)
+    public function isPartialRefundAllowed(string $paymentId, bool $throwException = true): bool
     {
         return $this->isPartialActionAllowed(
             $paymentId,
@@ -237,11 +267,11 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @return bool
      *
-     * @throws \Exception when $throwException is true and target action is not allowed
+     * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isPartialShippingAllowed($paymentId, $throwException = true)
+    public function isPartialShippingAllowed(string $paymentId, bool $throwException = true): bool
     {
         return $this->isPartialActionAllowed(
             $paymentId,
@@ -258,11 +288,11 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @return bool
      *
-     * @throws \Exception when $throwException is true and target action is not allowed
+     * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isClaimUploadAllowed($paymentId, $throwException = true)
+    public function isClaimUploadAllowed(string $paymentId, bool $throwException = true): bool
     {
         return $this->isActionAllowed($paymentId, static::ACTION_CLAIM_UPLOAD, $throwException);
     }
@@ -275,11 +305,11 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @return bool
      *
-     * @throws \Exception when $throwException is true and target action is not allowed
+     * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isClaimAllowed($paymentId, $throwException = true)
+    public function isClaimAllowed(string $paymentId, bool $throwException = true): bool
     {
         return $this->isActionAllowed($paymentId, static::ACTION_CLAIM, $throwException);
     }
@@ -292,64 +322,86 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @return bool
      *
-     * @throws \Exception when $throwException is true and target action is not allowed
+     * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)
      */
-    public function isSettleAllowed($paymentId, $throwException = true)
+    public function isSettleAllowed(string $paymentId, bool $throwException = true): bool
     {
         return $this->isActionAllowed($paymentId, static::ACTION_SETTLE, $throwException);
     }
 
     /**
+     * Fetches the transaction from the API.
+     *
      * @param string $paymentId
      *
-     * @return string[]
+     * @return GetTransactionResult
+     *
+     * @throws UnexpectedValueException If the API response has no transaction.
+     * @throws \Exception
      */
-    protected function getEnabledActions($paymentId)
+    protected function getTransaction(string $paymentId): GetTransactionResult
     {
         $response = $this->api->getTransactionRequest($paymentId);
         /** @var GetTransactionResponse $getTransactionEntity */
         $getTransactionEntity = $response->getResponseEntity();
-        /** @var GetTransactionResult $getTransactionResult */
-        $getTransactionResult = $getTransactionEntity->getResult();
 
-        $actions = $getTransactionResult->getActions();
+        // An empty result when the response has no transaction
+        $transaction = $getTransactionEntity->getResult();
+        if (!$transaction->toArray()) {
+            throw new UnexpectedValueException(
+                sprintf('Transaction "%s" was not found in the API response', $paymentId)
+            );
+        }
+
+        return $transaction;
+    }
+
+    /**
+     * @param GetTransactionResult $transaction
+     *
+     * @return string[]
+     */
+    protected function getEnabledActions(GetTransactionResult $transaction): array
+    {
+        $actions = $transaction->getActions() ?: [];
+
         $enabledActions = [];
         foreach ($actions as $action) {
             if (!is_object($action) || !isset($action->action, $action->enabled) || !(bool) $action->enabled) {
                 continue;
             }
-            $enabledActions[] = $this->getPolyfillAction($action->action);
+            $enabledActions[] = $action->action;
         }
 
         return $enabledActions;
     }
 
     /**
-     * @param string $action
+     * @param string|null $transactionAction
+     * @param string|null $paymentId
      *
-     * @return string
+     * @throws InvalidArgumentException If the action or the payment ID is empty.
      */
-    protected function getPolyfillAction($action)
+    protected function assertArguments(?string $transactionAction, ?string $paymentId): void
     {
-        if ($action === ActionDeciderInterface::ACTION_RETURN) {
-            $action = ActionDeciderInterface::ACTION_REFUND;
-        }
+        $this->assertTransactionAction($transactionAction);
 
-        return $action;
+        if (empty($paymentId)) {
+            throw new InvalidArgumentException('Payment id must not be empty');
+        }
     }
 
     /**
      * @param string|null $transactionAction
-     * @param string|null $paymentId
      *
-     * @throws \Exception
+     * @throws InvalidArgumentException If the action is empty.
      */
-    protected function assertArguments($transactionAction, $paymentId)
+    protected function assertTransactionAction(?string $transactionAction): void
     {
-        if (empty($transactionAction) || empty($paymentId)) {
-            throw new \Exception('Wrong arguments.');
+        if (empty($transactionAction)) {
+            throw new InvalidArgumentException('Transaction action must not be empty');
         }
     }
 
@@ -362,7 +414,7 @@ class ActionDecider implements ActionDeciderInterface
      *
      * @throws ActionNotAllowedException
      */
-    protected function assertFound($throwException, $transactionAction, $paymentId)
+    protected function assertFound(bool $throwException, string $transactionAction, string $paymentId): bool
     {
         if ($throwException) {
             $message = sprintf(

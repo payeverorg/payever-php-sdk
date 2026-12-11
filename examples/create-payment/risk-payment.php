@@ -2,7 +2,6 @@
 
 /**
  * Retrieve Session Risk ID
- * See https://docs.payever.org/api/payments/v3/create-payment/submit-payments
  */
 
 use Payever\Sdk\Payments\Enum\PaymentMethod;
@@ -11,11 +10,11 @@ use Payever\Sdk\Payments\PaymentsApiClient;
 
 try {
     /* Initialize the payever API library. */
-    require_once '../bootstrap.php';
+    require_once __DIR__ . '/../bootstrap.php';
 
-    $paymentsApiClient = new PaymentsApiClient($clientConfiguration);
+    $paymentsApiClient = new PaymentsApiClient($connection);
 
-    $paymentMethod = PaymentMethod::METHOD_ZINIA_SLICE_THREE;
+    $paymentMethod = PaymentMethod::METHOD_OPENBANK_PAY_SLICE_THREE;
 
     /* Send risk payment request. */
     $riskPaymentResponse = $paymentsApiClient->riskPaymentRequest($paymentMethod);

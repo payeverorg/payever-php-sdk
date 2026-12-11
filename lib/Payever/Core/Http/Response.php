@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Http
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -26,14 +26,14 @@ use Payever\Sdk\Core\Http\MessageEntity\ResponseEntity;
  */
 class Response implements ResponseInterface
 {
+    /** @var array|string|object $data */
+    protected $data;
+
     /** @var RequestEntity $requestEntity */
     protected $requestEntity;
 
     /** @var ResponseEntity $responseEntity */
     protected $responseEntity;
-
-    /** @var array|string|object $data */
-    protected $data;
 
     /**
      * ResponseInterface constructor
@@ -46,7 +46,7 @@ class Response implements ResponseInterface
     /**
      * {@inheritdoc}
      */
-    public function load($data)
+    public function load($data): ResponseInterface
     {
         $this->data = $data;
 
@@ -59,9 +59,27 @@ class Response implements ResponseInterface
     }
 
     /**
+     * Returns data from ResponseInterface
+     *
+     * @return array|string|object
+     */
+    public function getData()
+    {
+        return $this->data;
+    }
+
+    /**
      * {@inheritdoc}
      */
-    public function setRequestEntity(RequestEntity $requestEntity)
+    public function getRequestEntity(): ?RequestEntity
+    {
+        return $this->requestEntity;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function setRequestEntity(RequestEntity $requestEntity): ResponseInterface
     {
         $this->requestEntity = $requestEntity;
 
@@ -71,7 +89,15 @@ class Response implements ResponseInterface
     /**
      * {@inheritdoc}
      */
-    public function setResponseEntity(ResponseEntity $responseEntity)
+    public function getResponseEntity(): ResponseEntity
+    {
+        return $this->responseEntity;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function setResponseEntity(ResponseEntity $responseEntity): ResponseInterface
     {
         $this->responseEntity = $responseEntity;
 
@@ -79,27 +105,11 @@ class Response implements ResponseInterface
     }
 
     /**
-     * {@inheritdoc}
-     */
-    public function getRequestEntity()
-    {
-        return $this->requestEntity;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getResponseEntity()
-    {
-        return $this->responseEntity;
-    }
-
-    /**
      * Returns if ResponseInterface is successful
      *
      * @return bool
      */
-    public function isSuccessful()
+    public function isSuccessful(): bool
     {
         return $this->getResponseEntity()->isSuccessful();
     }
@@ -109,18 +119,8 @@ class Response implements ResponseInterface
      *
      * @return bool
      */
-    public function isFailed()
+    public function isFailed(): bool
     {
         return $this->getResponseEntity()->isFailed();
-    }
-
-    /**
-     * Returns data from ResponseInterface
-     *
-     * @return string
-     */
-    public function getData()
-    {
-        return $this->data;
     }
 }

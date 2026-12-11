@@ -13,39 +13,39 @@ use PHPUnit\Framework\TestCase;
 class ChannelSetTest extends TestCase
 {
     /**
-     * @see \Payever\Sdk\Core\Enum\ChannelSet::getList()
-     *
-     * @throws \ReflectionException
+     * @return array
      */
-    public function testGetList()
+    public static function channelProvider(): array
     {
-        $this->assertEquals($this->collectConstants('Payever\Sdk\Core\Enum\ChannelSet'), ChannelSet::enum());
-    }
-
-    public function testConstantNameByValue()
-    {
-        $this->assertNotEmpty(ChannelSet::constantNameByValue('other_shopsystem'));
-    }
-
-    public function testConstantNameByValueCaseNotFound()
-    {
-        $this->assertEmpty(ChannelSet::constantNameByValue('unknown-value'));
-    }
-
-    public function testValueOf()
-    {
-        $this->assertNotEmpty(ChannelSet::valueOf('CHANNEL_OTHER_SHOPSYSTEM'));
+        return [
+            'magento' => ['CHANNEL_MAGENTO', 'magento'],
+            'other shop system' => ['CHANNEL_OTHER_SHOPSYSTEM', 'other_shopsystem'],
+            'shopware' => ['CHANNEL_SHOPWARE', 'shopware'],
+            'woocommerce' => ['CHANNEL_WOOCOMMERCE', 'woo_commerce'],
+        ];
     }
 
     /**
-     * @return array
-     *
-     * @throws \ReflectionException
+     * @dataProvider channelProvider
      */
-    private function collectConstants($className)
+    public function testLookups(string $name, string $value)
     {
-        $reflection = new \ReflectionClass($className);
+        $this->assertSame($value, ChannelSet::enum()[$name]);
+        $this->assertSame($value, ChannelSet::valueOf($name));
+        $this->assertSame($name, ChannelSet::constantNameByValue($value));
+    }
 
-        return $reflection->getConstants();
+    public function testUnknownLookupsReturnNull()
+    {
+        $this->assertNull(ChannelSet::valueOf('CHANNEL_UNKNOWN'));
+        $this->assertNull(ChannelSet::constantNameByValue('unknown-value'));
+    }
+
+    /**
+     * constantNameByValue() returns the first match, so a value used twice could not be found by name.
+     */
+    public function testValuesAreUnique()
+    {
+        $this->assertSame(array_values(array_unique(ChannelSet::enum())), array_values(ChannelSet::enum()));
     }
 }

@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Base
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -19,46 +19,46 @@ namespace Payever\Sdk\Core\Base;
 interface MessageEntityInterface
 {
     /**
-     * IMessageEntity constructor
+     * Creates the entity and loads the given data
      *
      * @param array|object $data
      */
     public function __construct($data = null);
 
     /**
-     * Loads data into
+     * Loads data into the entity
      *
      * @param array|object $data
      *
      * @return $this
      */
-    public function load($data);
-
-    /**
-     * Returns array representation
-     *
-     * @return array
-     */
-    public function toArray();
-
-    /**
-     * Returns if Entity is valid
-     *
-     * @return bool
-     */
-    public function isValid();
-
-    /**
-     * Returns Required properties
-     *
-     * @return array
-     */
-    public function getRequired();
+    public function load($data): MessageEntityInterface;
 
     /**
      * Returns string representation
      *
      * @return string
      */
-    public function toString();
+    public function toString(): string;
+
+    /**
+     * Returns array representation
+     *
+     * @return array
+     */
+    public function toArray(): array;
+
+    /**
+     * Returns the fields that must be set for isValid(), named as in the API.
+     *
+     * @return string[]
+     */
+    public function getRequiredFields(): array;
+
+    /**
+     * Returns whether the entity is valid.
+     *
+     * @return bool
+     */
+    public function isValid(): bool;
 }

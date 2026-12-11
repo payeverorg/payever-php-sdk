@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  MessageEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -14,34 +14,41 @@
 namespace Payever\Sdk\Payments\Http\MessageEntity\Payment;
 
 use Payever\Sdk\Core\Base\MessageEntity;
+use Payever\Sdk\Core\Enum\FieldType;
 
 /**
  * This class represents Payment Data Entity
  *
- * @method \DateTime|false  getBirthdate()
- * @method bool             getConditionsAccepted()
- * @method string           getRiskSessionId()
- * @method string           getFrontendFinishUrl()
- * @method string           getFrontendCancelUrl()
- * @method bool             getForceRedirect()
- * @method string           getFloor()
- * @method string           getDoor()
- * @method string           getBlock()
- * @method $this            setConditionsAccepted(bool $conditionsAccepted)
- * @method $this            setRiskSessionId(string $riskSessionId)
- * @method $this            setFrontendFinishUrl(string $frontendFinishUrl)
- * @method $this            setFrontendCancelUrl(string $frontendCancelUrl)
- * @method $this            setFloor(string $floor)
- * @method $this            setDoor(string $door)
- * @method $this            setBlock(string $block)
+ * @method \DateTime|null getBirthdate()
+ * @method bool|null      getConditionsAccepted()
+ * @method string         getRiskSessionId()
+ * @method string         getFrontendFinishUrl()
+ * @method string         getFrontendCancelUrl()
+ * @method bool|null      getForceRedirect()
+ * @method string|null    getOrganizationName()
+ * @method string|null    getStreetType()
+ * @method string         getFloor()
+ * @method string         getDoor()
+ * @method string         getBlock()
+ * @method $this          setConditionsAccepted(bool $conditionsAccepted)
+ * @method $this          setRiskSessionId(string $riskSessionId)
+ * @method $this          setFrontendFinishUrl(string $frontendFinishUrl)
+ * @method $this          setFrontendCancelUrl(string $frontendCancelUrl)
+ * @method $this          setForceRedirect(bool|null $forceRedirect)
+ * @method $this          setOrganizationName(string|null $organizationName)
+ * @method $this          setStreetType(string|null $streetType)
+ * @method $this          setFloor(string $floor)
+ * @method $this          setDoor(string $door)
+ * @method $this          setBlock(string $block)
+ * @method $this          setBirthdate(\DateTimeInterface|string|null $birthdate)
  *
  * @SuppressWarnings(PHPMD.CamelCasePropertyName)
  */
 class PaymentDataEntity extends MessageEntity
 {
-    const UNDERSCORE_ON_SERIALIZATION = false;
+    public const UNDERSCORE_ON_SERIALIZATION = false;
 
-    /** @var \DateTime|bool $birthdate */
+    /** @var \DateTime|null $birthdate */
     protected $birthdate;
 
     /** @var bool $conditionsAccepted */
@@ -56,7 +63,7 @@ class PaymentDataEntity extends MessageEntity
     /** @var string $frontendCancelUrl */
     protected $frontendCancelUrl;
 
-    /** @var boolean $force_redirect */
+    /** @var bool $force_redirect */
     protected $force_redirect;
 
     /** @var string $organization_name */
@@ -75,80 +82,12 @@ class PaymentDataEntity extends MessageEntity
     protected $block;
 
     /**
-     * Sets Birthdate
-     *
-     * @param string $birthdate
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setBirthdate($birthdate)
+    protected function getFieldTypes(): array
     {
-        if ($birthdate) {
-            $this->birthdate = date_create($birthdate);
-        }
-
-        return $this;
-    }
-
-    /**
-     * Sets force redirect value
-     *
-     * @param string $forceRedirect
-     *
-     * @return $this
-     */
-    public function setForceRedirect($forceRedirect)
-    {
-        $this->force_redirect = $forceRedirect;
-
-        return $this;
-    }
-
-    /**
-     * Gets Organization name value
-     *
-     * @return string
-     */
-    public function getOrganizationName()
-    {
-        return $this->organization_name;
-    }
-
-    /**
-     * Sets Organization name value
-     *
-     * @param string $organizationName
-     *
-     * @return $this
-     */
-    public function setOrganizationName($organizationName)
-    {
-        $this->organization_name = $organizationName;
-
-        return $this;
-    }
-
-    /**
-     * Gets Street Type value
-     *
-     * @return string
-     */
-    public function getStreetType()
-    {
-        return $this->street_type;
-    }
-
-    /**
-     * Sets Street Type value
-     *
-     * @param string $streetType
-     *
-     * @return $this
-     */
-    public function setStreetType($streetType)
-    {
-        $this->street_type = $streetType;
-
-        return $this;
+        return [
+            'birthdate' => FieldType::DATETIME,
+        ];
     }
 }

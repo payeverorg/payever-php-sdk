@@ -1,18 +1,19 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  RequestEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Payments\Http\RequestEntity;
 
+use Payever\Sdk\Core\Enum\FieldType;
 use Payever\Sdk\Core\Http\MessageEntity\RequestEntity;
 
 /**
@@ -29,9 +30,9 @@ use Payever\Sdk\Core\Http\MessageEntity\RequestEntity;
  */
 class ClaimUploadPaymentRequest extends RequestEntity
 {
-    const UNDERSCORE_ON_SERIALIZATION = false;
+    public const UNDERSCORE_ON_SERIALIZATION = false;
 
-    const DOCUMENT_TYPE_INVOICE = 'I01';
+    public const DOCUMENT_TYPE_INVOICE = 'I01';
 
     /** @var string $fileName */
     protected $fileName;
@@ -48,40 +49,21 @@ class ClaimUploadPaymentRequest extends RequestEntity
     /**
      * {@inheritdoc}
      */
-    public function isValid()
-    {
-        return parent::isValid()
-            && $this->isValidString($this->fileName)
-            && $this->isValidString($this->mimeType)
-            && $this->isValidString($this->documentType)
-            && $this->isValidBase64($this->base64Content);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getRequired()
+    public function getRequiredFields(): array
     {
         return ['fileName', 'mimeType', 'documentType', 'base64Content'];
     }
 
     /**
-     * Checks if a value is a non-empty string.
-     *
-     * @param string $value
+     * {@inheritdoc}
      */
-    private function isValidString($value)
+    protected function getFieldTypes(): array
     {
-        return is_string($value) && !empty($value);
-    }
-
-    /**
-     * Checks if a value is a valid base64 string.
-     *
-     * @param string $value
-     */
-    private function isValidBase64($value)
-    {
-        return is_string($value) && !empty($value) && base64_decode($value, true) !== false;
+        return [
+            'fileName' => FieldType::STRING,
+            'mimeType' => FieldType::STRING,
+            'documentType' => FieldType::STRING,
+            'base64Content' => FieldType::BASE64,
+        ];
     }
 }

@@ -47,6 +47,7 @@ class PaymentResultTest extends AbstractMessageEntityTestCase
         $scheme = static::$scheme;
 
         $scheme['address'] = AddressEntityTest::getScheme();
+        $scheme['shipping_address'] = AddressEntityTest::getScheme();
         $scheme['payment_details'] = PaymentDetailsEntityTest::getScheme();
         $scheme['items'] = [CartItemEntityTest::getScheme()];
 

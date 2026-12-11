@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Base
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -28,7 +28,14 @@ interface ResponseInterface
      *
      * @return $this
      */
-    public function load($data);
+    public function load($data): ResponseInterface;
+
+    /**
+     * Returns RequestInterface Entity used
+     *
+     * @return RequestEntity|null
+     */
+    public function getRequestEntity(): ?RequestEntity;
 
     /**
      * Sets RequestInterface Entity
@@ -37,7 +44,14 @@ interface ResponseInterface
      *
      * @return $this
      */
-    public function setRequestEntity(RequestEntity $requestEntity);
+    public function setRequestEntity(RequestEntity $requestEntity): ResponseInterface;
+
+    /**
+     * Returns ResponseInterface Entity used
+     *
+     * @return ResponseEntity
+     */
+    public function getResponseEntity(): ResponseEntity;
 
     /**
      * Sets ResponseInterface Entity
@@ -46,19 +60,5 @@ interface ResponseInterface
      *
      * @return $this
      */
-    public function setResponseEntity(ResponseEntity $responseEntity);
-
-    /**
-     * Returns RequestInterface Entity used
-     *
-     * @return RequestEntity
-     */
-    public function getRequestEntity();
-
-    /**
-     * Returns ResponseInterface Entity used
-     *
-     * @return ResponseEntity
-     */
-    public function getResponseEntity();
+    public function setResponseEntity(ResponseEntity $responseEntity): ResponseInterface;
 }

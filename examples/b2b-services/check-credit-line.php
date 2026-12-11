@@ -12,9 +12,9 @@ use Payever\Sdk\Payments\Http\ResponseEntity\CompanyCreditResponse;
 
 try {
     /* Initialize the payever API library. */
-    require_once '../bootstrap.php';
+    require_once __DIR__ . '/../bootstrap.php';
 
-    $b2bApiClient = new B2BApiClient($clientConfiguration);
+    $b2bApiClient = new B2BApiClient($connection);
 
     $externalId = 'external-id';
 
@@ -31,7 +31,7 @@ try {
     $companyCreditResponseEntity = $companyCreditResponse->getResponseEntity();
 
     ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($companyCreditResponseEntity->getResult());
+    ResultPrinter::printResultEntity($companyCreditResponseEntity);
 } catch (\Exception $e) {
     ResultPrinter::printError('API call failed: ' . $e->getMessage());
 }

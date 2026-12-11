@@ -16,6 +16,10 @@ class PaymentOptionOptionsEntityTest extends AbstractMessageEntityTestCase
         'currencies' => array('EUR', 'USD'),
         'countries' => array('DE', 'US'),
         'actions' => array('purchase'),
+        'amount_limits' => array(
+            'min' => array('EUR' => 10.5),
+            'max' => array('EUR' => 5000),
+        ),
     );
 
     public function getEntity()

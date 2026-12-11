@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  MessageEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -16,21 +16,30 @@ namespace Payever\Sdk\Payments\Http\MessageEntity;
 use Payever\Sdk\Core\Base\MessageEntity;
 
 /**
- * @method string                      getVariantId()
- * @method null|string                 getName()
- * @method bool                        getAcceptFee()
- * @method bool                        getShippingAddressAllowed()
- * @method bool                        getShippingAddressEquality()
- * @method PaymentOptionOptionsEntity  getOptions()
+ * @method string                          getVariantId()
+ * @method null|string                     getName()
+ * @method bool|null                       getAcceptFee()
+ * @method bool|null                       getShippingAddressAllowed()
+ * @method bool|null                       getShippingAddressEquality()
+ * @method PaymentOptionOptionsEntity|null getOptions()
+ * @method $this                           setOptions(PaymentOptionOptionsEntity|array|object|null $options)
  *
  * @SuppressWarnings(PHPMD.LongVariable)
  */
 class PaymentOptionVariantEntity extends MessageEntity
 {
-    /** @var string - Variant UUID */
+    /**
+     * Variant UUID.
+     *
+     * @var string
+     */
     protected $variantId;
 
-    /** @var null|string - Variant name */
+    /**
+     * Variant name.
+     *
+     * @var null|string
+     */
     protected $name;
 
     /** @var bool $acceptFee */
@@ -42,28 +51,24 @@ class PaymentOptionVariantEntity extends MessageEntity
     /** @var bool $shippingAddressEquality */
     protected $shippingAddressEquality;
 
-    /** @var PaymentOptionOptionsEntity[] */
+    /** @var PaymentOptionOptionsEntity|null $options */
     protected $options;
 
     /**
-     * @return string
+     * {@inheritdoc}
      */
-    public function getId()
+    protected function getFieldTypes(): array
     {
-        return $this->variantId;
+        return [
+            'options' => PaymentOptionOptionsEntity::class,
+        ];
     }
 
     /**
-     * Sets Options
-     *
-     * @param array $options
-     *
-     * @return $this
+     * @return string|null
      */
-    public function setOptions($options)
+    public function getId(): ?string
     {
-        $this->options = new PaymentOptionOptionsEntity($options);
-
-        return $this;
+        return $this->variantId;
     }
 }

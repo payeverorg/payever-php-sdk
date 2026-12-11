@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  RequestEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -20,53 +20,30 @@ use Payever\Sdk\Payments\Http\RequestEntity\B2B\CreditCompanyEntity;
  * This class represents Company Search Credit Entity
  *
  * @method CreditCompanyEntity getCompany()
+ * @method $this               setCompany(CreditCompanyEntity|array|\stdClass $company)
  */
 class CompanyCreditRequest extends RequestEntity
 {
-    /**
-     * @var CreditCompanyEntity
-     */
+    /** @var CreditCompanyEntity $company */
     protected $company;
 
     /**
      * {@inheritdoc}
      */
-    public function getRequired()
+    protected function getFieldTypes(): array
     {
         return [
-            'company'
+            'company' => CreditCompanyEntity::class,
         ];
     }
 
     /**
-     * Set Company.
-     *
-     * @param CreditCompanyEntity|array|string $company
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setCompany($company)
+    public function getRequiredFields(): array
     {
-        if (!$company) {
-            return $this;
-        }
-
-        if (is_string($company)) {
-            $company = json_decode($company);
-        }
-
-        if (is_array($company)) {
-            $this->company = new CreditCompanyEntity($company);
-
-            return $this;
-        }
-
-        if ($company instanceof CreditCompanyEntity) {
-            $this->company = $company;
-
-            return $this;
-        }
-
-        return $this;
+        return [
+            'company'
+        ];
     }
 }

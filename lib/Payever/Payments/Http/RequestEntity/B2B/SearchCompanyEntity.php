@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  RequestEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -18,8 +18,10 @@ use Payever\Sdk\Core\Http\MessageEntity\RequestEntity;
 /**
  * This class represents Company Entity
  *
- * @method string getName()
- * @method $this  setName(string $name)
+ * @method string                  getName()
+ * @method SearchCustomEntity|null getCustom()
+ * @method $this                   setName(string $name)
+ * @method $this                   setCustom(SearchCustomEntity|array|\stdClass $custom)
  */
 class SearchCompanyEntity extends RequestEntity
 {
@@ -30,38 +32,22 @@ class SearchCompanyEntity extends RequestEntity
     protected $custom;
 
     /**
-     * Set Custom.
-     *
-     * @param SearchCustomEntity|array|string $custom
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setCustom($custom)
+    protected function getFieldTypes(): array
     {
-        if (!$custom) {
-            return $this;
-        }
-
-        if (is_string($custom)) {
-            $custom = json_decode($custom);
-        }
-
-        if (!is_array($custom) && !is_object($custom)) {
-            return $this;
-        }
-
-        $this->custom = new SearchCustomEntity($custom);
-
-        return $this;
+        return [
+            'custom' => SearchCustomEntity::class,
+        ];
     }
 
     /**
-     * {@inheritdoc}
+     * Returns name, unless the company is looked up by its ID in custom.
+     *
+     * @return string[]
      */
-    public function getRequired()
+    public function getRequiredFields(): array
     {
-        return [
-            'name'
-        ];
+        return $this->custom ? [] : ['name'];
     }
 }

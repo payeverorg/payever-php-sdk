@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  MessageEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -18,14 +18,12 @@ use Payever\Sdk\Core\Base\MessageEntity;
 /**
  * This class represents Channel Entity
  *
- * @method string  getName()
- * @method string  getType()
- * @method string  getSource()
- * @method string  getChannelSetId()
- * @method $this   setName(string $name)
- * @method $this   setType(string $type)
- * @method $this   setSource(string $source)
- * @method $this   setChannelSetId(string $channelSetId)
+ * @method string getName()
+ * @method string getType()
+ * @method string getSource()
+ * @method $this  setName(string $name)
+ * @method $this  setType(string $type)
+ * @method $this  setSource(string $source)
  */
 class ChannelEntity extends MessageEntity
 {
@@ -37,4 +35,12 @@ class ChannelEntity extends MessageEntity
 
     /** @var string $source */
     protected $source;
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getRequiredFields(): array
+    {
+        return ['name'];
+    }
 }

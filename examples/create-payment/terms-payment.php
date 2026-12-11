@@ -1,8 +1,7 @@
 <?php
 
 /**
- * Retrieve Session Risk ID
- * See https://docs.payever.org/api/payments/v3/create-payment/submit-payments
+ * Retrieve the terms of a payment method: legal text and form.
  */
 
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\ChannelEntity;
@@ -12,11 +11,11 @@ use Payever\Sdk\Payments\PaymentsApiClient;
 
 try {
     /* Initialize the payever API library. */
-    require_once '../bootstrap.php';
+    require_once __DIR__ . '/../bootstrap.php';
 
-    $paymentsApiClient = new PaymentsApiClient($clientConfiguration);
+    $paymentsApiClient = new PaymentsApiClient($connection);
 
-    $paymentMethodId = 'some-payment-method-variant-id';
+    $paymentMethodId = 'payment-method-variant-id';
 
     $channelEntity = new ChannelEntity();
     $channelEntity->setName('pos');

@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  MessageEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -19,16 +19,18 @@ use Payever\Sdk\Core\Base\MessageEntity;
  * This class represents Shipping Address Entity
  *
  * @method string getSalutation()
- * @method float  getFirstName()
- * @method float  getLastName()
+ * @method string getFirstName()
+ * @method string getLastName()
  * @method string getOrganizationName()
- * @method float  getStreet()
- * @method float  getStreetNumber()
+ * @method string getStreet()
+ * @method string getStreetNumber()
  * @method string getZip()
  * @method string getCountry()
  * @method string getCity()
  * @method string getRegion()
  * @method string getStreetLine2()
+ * @method string getStreetName()
+ * @method string getHouseExtension()
  * @method $this  setSalutation(string $salutation)
  * @method $this  setFirstName(string $firstName)
  * @method $this  setLastName(string $lastName)
@@ -40,6 +42,8 @@ use Payever\Sdk\Core\Base\MessageEntity;
  * @method $this  setCity(string $city)
  * @method $this  setRegion(string $region)
  * @method $this  setStreetLine2(string $addressLine2)
+ * @method $this  setStreetName(string $streetName)
+ * @method $this  setHouseExtension(string $houseExtension)
  */
 class CustomerAddressEntity extends MessageEntity
 {
@@ -70,6 +74,9 @@ class CustomerAddressEntity extends MessageEntity
     /** @var string $city */
     protected $city;
 
+    /** @var string $region */
+    protected $region;
+
     /** @var string $streetLine2 */
     protected $streetLine2;
 
@@ -80,18 +87,18 @@ class CustomerAddressEntity extends MessageEntity
     protected $houseExtension;
 
     /**
-     * {@inheritdoc}
+     * Returns the fields every address needs; the postcode is not required because some countries have none.
+     *
+     * @return string[]
      */
-    public function getRequired()
+    public function getRequiredFields(): array
     {
         return [
             'first_name',
             'last_name',
-            'street_name',
-            'street_number',
+            'street',
             'city',
-            'zip',
-            'country'
+            'country',
         ];
     }
 }

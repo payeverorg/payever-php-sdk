@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Core
  * @package   Payever\Core
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -17,8 +17,6 @@ use Exception;
 use Payever\Sdk\Core\Base\ClientConfigurationInterface;
 use Payever\Sdk\Core\Enum\ChannelSet;
 use Payever\Sdk\Core\Exception\ConfigurationException;
-use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
 
 /**
  * This class represents ClientConfiguration
@@ -28,34 +26,28 @@ use Psr\Log\NullLogger;
  */
 class ClientConfiguration implements ClientConfigurationInterface
 {
-    /** @var string */
+    /** @var string $apiMode */
     protected $apiMode = self::API_MODE_LIVE;
 
-    /** @var string */
+    /** @var string $clientId */
     protected $clientId;
 
-    /** @var string */
+    /** @var string $clientSecret */
     protected $clientSecret;
 
-    /** @var string */
-    protected $customSandboxUrl;
-
-    /** @var string */
-    protected $customLiveUrl;
-
-    /** @var string */
+    /** @var string $businessUuid */
     protected $businessUuid;
 
-    /** @var string */
+    /** @var string $channelSet */
     protected $channelSet = ChannelSet::CHANNEL_OTHER_SHOPSYSTEM;
 
-    /** @var LoggerInterface */
-    protected $logger;
+    /** @var string $customSandboxUrl */
+    protected $customSandboxUrl;
 
-    /** @var string */
-    protected $apiVersion = self::API_VERSION_DEFAULT;
+    /** @var string $customLiveUrl */
+    protected $customLiveUrl;
 
-    /** @var string */
+    /** @var string $pluginVersion */
     protected $pluginVersion = '';
 
     /**
@@ -63,11 +55,8 @@ class ClientConfiguration implements ClientConfigurationInterface
      * @param string|null $clientSecret
      * @param string|null $businessUuid
      */
-    public function __construct(
-        $clientId = null,
-        $clientSecret = null,
-        $businessUuid = null
-    ) {
+    public function __construct(?string $clientId = null, ?string $clientSecret = null, ?string $businessUuid = null)
+    {
         $this->clientId = $clientId;
         $this->clientSecret = $clientSecret;
         $this->businessUuid = $businessUuid;
@@ -76,199 +65,116 @@ class ClientConfiguration implements ClientConfigurationInterface
     /**
      * {@inheritdoc}
      */
-    public function getClientId()
-    {
-        return $this->clientId;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getClientSecret()
-    {
-        return $this->clientSecret;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getBusinessUuid()
-    {
-        return $this->businessUuid;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getApiMode()
+    public function getApiMode(): string
     {
         return $this->apiMode;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getApiVersion()
-    {
-        return $this->apiVersion;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getPluginVersion()
-    {
-        return $this->pluginVersion;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getChannelSet()
-    {
-        return $this->channelSet;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getCustomSandboxUrl()
-    {
-        return $this->customSandboxUrl;
-    }
-
-    /**
-     * @inheritdoc
-     */
-    public function getCustomLiveUrl()
-    {
-        return $this->customLiveUrl;
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getHash()
-    {
-        return md5($this->getClientId() . $this->getClientSecret());
-    }
-
-    /**
-     * @return LoggerInterface
-     */
-    public function getLogger()
-    {
-        if (is_null($this->logger)) {
-            $this->logger = new NullLogger();
-        }
-
-        return $this->logger;
-    }
-
-    /**
-     * @param LoggerInterface $logger
-     *
-     * @return $this
-     *
-     * @SuppressWarnings(PHPMD.MissingImport)
-     */
-    public function setLogger(LoggerInterface $logger)
-    {
-        $this->logger = $logger;
-
-        return $this;
-    }
-
-    /**
-     * Sets Client ID
-     *
-     * @param mixed $clientId
-     *
-     * @return $this
-     */
-    public function setClientId($clientId)
-    {
-        $this->clientId = $clientId;
-
-        return $this;
-    }
-
-    /**
-     * Sets Client Secret
-     *
-     * @param mixed $clientSecret
-     *
-     * @return $this
-     */
-    public function setClientSecret($clientSecret)
-    {
-        $this->clientSecret = $clientSecret;
-
-        return $this;
-    }
-
-    /**
-     * Sets Business UUID
-     *
-     * @param mixed $businessUuid
-     *
-     * @return $this
-     */
-    public function setBusinessUuid($businessUuid)
-    {
-        $this->businessUuid = $businessUuid;
-
-        return $this;
     }
 
     /**
      * @param string $apiMode
      *
      * @return $this
+     *
+     * @throws ConfigurationException If the mode is neither "live" nor "sandbox".
      */
-    public function setApiMode($apiMode)
+    public function setApiMode(string $apiMode): self
     {
-        $this->apiMode = $apiMode;
+        $normalized = strtolower(trim($apiMode));
+
+        if (!in_array($normalized, [self::API_MODE_LIVE, self::API_MODE_SANDBOX], true)) {
+            throw new ConfigurationException(sprintf('API mode `%s` is not valid', $apiMode));
+        }
+        $this->apiMode = $normalized;
 
         return $this;
     }
 
     /**
-     * @param string $apiVersion
+     * {@inheritdoc}
+     */
+    public function getClientId(): ?string
+    {
+        return $this->clientId;
+    }
+
+    /**
+     * Sets Client ID
+     *
+     * @param string|null $clientId
      *
      * @return $this
      */
-    public function setApiVersion($apiVersion)
+    public function setClientId(?string $clientId): self
     {
-        $this->apiVersion = $apiVersion;
+        $this->clientId = $clientId;
 
         return $this;
     }
 
     /**
-     * @param string $pluginVersion
+     * {@inheritdoc}
+     */
+    public function getClientSecret(): ?string
+    {
+        return $this->clientSecret;
+    }
+
+    /**
+     * Sets Client Secret
+     *
+     * @param string|null $clientSecret
      *
      * @return $this
      */
-    public function setPluginVersion($pluginVersion)
+    public function setClientSecret(?string $clientSecret): self
     {
-        $this->pluginVersion = $pluginVersion;
+        $this->clientSecret = $clientSecret;
 
         return $this;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getBusinessUuid(): ?string
+    {
+        return $this->businessUuid;
+    }
+
+    /**
+     * Sets Business UUID
+     *
+     * @param string|null $businessUuid
+     *
+     * @return $this
+     */
+    public function setBusinessUuid(?string $businessUuid): self
+    {
+        $this->businessUuid = $businessUuid;
+
+        return $this;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getChannelSet(): string
+    {
+        return $this->channelSet;
     }
 
     /**
      * Sets Channel set
      *
-     * @param mixed $channelSet
+     * @param string|null $channelSet
      *
      * @return $this
      *
      * @throws Exception
      */
-    public function setChannelSet($channelSet = null)
+    public function setChannelSet(?string $channelSet = null): self
     {
-        if (!in_array($channelSet, ChannelSet::enum())) {
+        if (!in_array($channelSet, ChannelSet::enum(), true)) {
             throw new ConfigurationException(sprintf('Channel Set `%s` is not valid', $channelSet));
         }
         $this->channelSet = $channelSet;
@@ -277,15 +183,23 @@ class ClientConfiguration implements ClientConfigurationInterface
     }
 
     /**
+     * {@inheritdoc}
+     */
+    public function getCustomSandboxUrl(): ?string
+    {
+        return $this->customSandboxUrl;
+    }
+
+    /**
      * @internal
      *
      * Sets Custom sandbox API URL for all packages at once
      *
-     * @param string $customSandboxUrl
+     * @param string|null $customSandboxUrl
      *
      * @return $this
      */
-    public function setCustomSandboxUrl($customSandboxUrl)
+    public function setCustomSandboxUrl(?string $customSandboxUrl): self
     {
         $this->customSandboxUrl = $customSandboxUrl;
 
@@ -293,15 +207,23 @@ class ClientConfiguration implements ClientConfigurationInterface
     }
 
     /**
+     * @inheritdoc
+     */
+    public function getCustomLiveUrl(): ?string
+    {
+        return $this->customLiveUrl;
+    }
+
+    /**
      * @internal
      *
      * Sets Custom live API URL for all packages at once
      *
-     * @param string $customLiveUrl
+     * @param string|null $customLiveUrl
      *
      * @return $this
      */
-    public function setCustomLiveUrl($customLiveUrl)
+    public function setCustomLiveUrl(?string $customLiveUrl): self
     {
         $this->customLiveUrl = $customLiveUrl;
 
@@ -309,9 +231,39 @@ class ClientConfiguration implements ClientConfigurationInterface
     }
 
     /**
+     * {@inheritdoc}
+     */
+    public function getPluginVersion(): string
+    {
+        return $this->pluginVersion;
+    }
+
+    /**
+     * Sets the version of the plugin that uses the SDK.
+     *
+     * @param string $pluginVersion
+     *
+     * @return $this
+     */
+    public function setPluginVersion(string $pluginVersion): self
+    {
+        $this->pluginVersion = $pluginVersion;
+
+        return $this;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getHash(): string
+    {
+        return md5($this->getClientId() . $this->getClientSecret());
+    }
+
+    /**
      * @inheritdoc
      */
-    public function isLoaded()
+    public function isLoaded(): bool
     {
         return
             $this->getClientId() &&
@@ -323,7 +275,7 @@ class ClientConfiguration implements ClientConfigurationInterface
     /**
      * @inheritdoc
      */
-    public function assertLoaded()
+    public function assertLoaded(): void
     {
         if (!$this->isLoaded()) {
             throw new ConfigurationException(

@@ -13,7 +13,7 @@ use Payever\Tests\Unit\Payever\Core\Http\AbstractRequestEntityTestCase;
 class RefundPaymentRequestTest extends AbstractRequestEntityTestCase
 {
     protected static $scheme = array(
-        'amount' => 100,
+        'amount' => 100.0,
     );
 
     public function getEntity()

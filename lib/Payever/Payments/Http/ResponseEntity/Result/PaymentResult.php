@@ -1,19 +1,20 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
- * @category  MessageEntity
+ * @category  ResponseEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Payments\Http\ResponseEntity\Result;
 
-use Payever\Sdk\Core\Helper\StringHelper;
+use Payever\Sdk\Core\Enum\FieldType;
+use Payever\Sdk\Core\Http\MessageEntity\ChannelSetEntity;
 use Payever\Sdk\Core\Http\MessageEntity\ResultEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\PaymentDetailsEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\AddressEntity;
@@ -30,14 +31,17 @@ use Payever\Sdk\Payments\Http\MessageEntity\Payment\ShippingOptionEntity;
  * @method string                    getCustomerName()
  * @method string                    getCustomerEmail()
  * @method string                    getPaymentType()
- * @method \DateTime|false           getCreatedAt()
- * @method \DateTime|false           getUpdatedAt()
+ * @method string                    getPaymentIssuer()
+ * @method \DateTime|null            getCreatedAt()
+ * @method \DateTime|null            getUpdatedAt()
  * @method string                    getChannel()
  * @method string                    getChannelType()
  * @method string                    getChannelSource()
  * @method string                    getReference()
  * @method float                     getAmount()
  * @method float                     getTotal()
+ * @method float                     getInitialTotal()
+ * @method float                     getRemainingTotal()
  * @method string                    getCurrency()
  * @method float                     getDeliveryFee()
  * @method float                     getPaymentFee()
@@ -56,24 +60,68 @@ use Payever\Sdk\Payments\Http\MessageEntity\Payment\ShippingOptionEntity;
  * @method $this                     setCustomerName(string $customerName)
  * @method $this                     setCustomerEmail(string $customerEmail)
  * @method $this                     setPaymentType(string $paymentType)
+ * @method $this                     setPaymentIssuer(string $paymentIssuer)
  * @method $this                     setChannel(string $channel)
  * @method $this                     setChannelType(string $channelType)
  * @method $this                     setChannelSource(string $channelSource)
  * @method $this                     setReference(string $reference)
  * @method $this                     setAmount(float $amount)
  * @method $this                     setTotal(float $total)
+ * @method $this                     setInitialTotal(float $initialTotal)
+ * @method $this                     setRemainingTotal(float $remainingTotal)
  * @method $this                     setCurrency(string $currency)
  * @method $this                     setDeliveryFee(float $deliveryFee)
  * @method $this                     setPaymentFee(float $paymentFee)
  * @method $this                     setDownPayment(float $downPayment)
  * @method $this                     setHistory(array $history)
+ * @method ChannelSetEntity          getChannelSet()
+ * @method string                    getColorState()
+ * @method float                     getFee()
+ * @method string                    getLastAction()
+ * @method float                     getOtherFees()
+ * @method float                     getPayeverCommission()
+ * @method string                    getReferenceExtra()
+ * @method $this                     setColorState(string $colorState)
+ * @method $this                     setFee(float $fee)
+ * @method $this                     setLastAction(string $lastAction)
+ * @method $this                     setOtherFees(float $otherFees)
+ * @method $this                     setPayeverCommission(float $payeverCommission)
+ * @method $this                     setReferenceExtra(string $referenceExtra)
+ * @method $this                     setChannelSet(array|object $channelSet)
+ * @method $this                     setCreatedAt(\DateTimeInterface|string|null $createdAt)
+ * @method $this                     setUpdatedAt(\DateTimeInterface|string|null $updatedAt)
+ * @method $this                     setItems(array $items)
+ * @method $this                     setPaymentDetails(PaymentDetailsEntity|array|object|null $paymentDetails)
+ * @method $this                     setAddress(AddressEntity|array|object|null $address)
+ * @method $this                     setShippingAddress(AddressEntity|array|object|null $shippingAddress)
+ * @method $this                     setShippingOption(ShippingOptionEntity|array|object|null $shippingOption)
  *
  * @SuppressWarnings(PHPMD.ShortVariable)
- * @SuppressWarnings(PHPMD.StaticAccess)
  * @SuppressWarnings(PHPMD.TooManyFields)
  */
 class PaymentResult extends ResultEntity
 {
+    /** @var ChannelSetEntity|null $channelSet */
+    protected $channelSet;
+
+    /** @var string $colorState */
+    protected $colorState;
+
+    /** @var float $fee */
+    protected $fee;
+
+    /** @var string $lastAction */
+    protected $lastAction;
+
+    /** @var float $otherFees */
+    protected $otherFees;
+
+    /** @var float $payeverCommission */
+    protected $payeverCommission;
+
+    /** @var string $referenceExtra */
+    protected $referenceExtra;
+
     /** @var string $id */
     protected $id;
 
@@ -89,7 +137,7 @@ class PaymentResult extends ResultEntity
     /** @var string $customerName */
     protected $customerName;
 
-    /** @var string $customerName */
+    /** @var string $customerEmail */
     protected $customerEmail;
 
     /** @var string $paymentType */
@@ -98,10 +146,10 @@ class PaymentResult extends ResultEntity
     /** @var string $paymentIssuer */
     protected $paymentIssuer;
 
-    /** @var \DateTime|bool $createdAt */
+    /** @var \DateTime|null $createdAt */
     protected $createdAt;
 
-    /** @var \DateTime|bool $updatedAt */
+    /** @var \DateTime|null $updatedAt */
     protected $updatedAt;
 
     /** @var string $channel */
@@ -140,91 +188,42 @@ class PaymentResult extends ResultEntity
     /** @var float $downPayment */
     protected $downPayment;
 
-    /** @var PaymentDetailsEntity $paymentDetails */
+    /** @var PaymentDetailsEntity|null $paymentDetails */
     protected $paymentDetails;
 
     /** @var array $paymentDetailsArray */
     protected $paymentDetailsArray;
 
-    /** @var AddressEntity $address */
+    /** @var AddressEntity|null $address */
     protected $address;
 
-    /** @var AddressEntity $shippingAddress */
+    /** @var AddressEntity|null $shippingAddress */
     protected $shippingAddress;
 
-    /** @var ShippingOptionEntity $shippingOption */
+    /** @var ShippingOptionEntity|null $shippingOption */
     protected $shippingOption;
 
-    /** @var CartItemRetrieveEntity[] */
+    /** @var CartItemRetrieveEntity[] $items */
     protected $items;
 
     /** @var \stdClass[]|array $history */
     protected $history;
 
     /**
-     * Sets Created At
-     *
-     * @param string|\DateTime $createdAt
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setCreatedAt($createdAt)
+    protected function getFieldTypes(): array
     {
-        if (!$createdAt) {
-            return $this;
-        }
-
-        if ($createdAt instanceof \DateTime) {
-            $this->createdAt = $createdAt;
-
-            return $this;
-        }
-
-        if (is_string($createdAt)) {
-            $this->createdAt = date_create($createdAt);
-        }
-
-        return $this;
-    }
-
-    /**
-     * Sets Updated At
-     *
-     * @param string|\DateTime $updatedAt
-     *
-     * @return $this
-     */
-    public function setUpdatedAt($updatedAt)
-    {
-        if (!$updatedAt) {
-            return $this;
-        }
-
-        if ($updatedAt instanceof \DateTime) {
-            $this->updatedAt = $updatedAt;
-
-            return $this;
-        }
-
-        if (is_string($updatedAt)) {
-            $this->updatedAt = date_create($updatedAt);
-        }
-
-        return $this;
-    }
-
-    /**
-     * Sets Payment Details
-     *
-     * @param array $paymentDetails
-     *
-     * @return $this
-     */
-    public function setPaymentDetails($paymentDetails)
-    {
-        $this->paymentDetails = new PaymentDetailsEntity($paymentDetails);
-
-        return $this;
+        return [
+            'channelSet' => ChannelSetEntity::class,
+            'createdAt' => FieldType::DATETIME,
+            'updatedAt' => FieldType::DATETIME,
+            'items' => [CartItemRetrieveEntity::class, []],
+            'paymentDetails' => PaymentDetailsEntity::class,
+            'address' => AddressEntity::class,
+            'shippingAddress' => AddressEntity::class,
+            'shippingOption' => ShippingOptionEntity::class,
+        ];
     }
 
     /**
@@ -234,79 +233,13 @@ class PaymentResult extends ResultEntity
      *
      * @return $this
      */
-    public function setPaymentDetailsArray($details)
+    public function setPaymentDetailsArray($details): self
     {
         if ($details instanceof \stdClass) {
             $details = (array) $details;
         }
 
         $this->paymentDetailsArray = $details;
-
-        return $this;
-    }
-
-    /**
-     * Sets Address
-     *
-     * @param array $address
-     *
-     * @return $this
-     */
-    public function setAddress($address)
-    {
-        $this->address = new AddressEntity($address);
-
-        return $this;
-    }
-
-    /**
-     * Sets Shipping Address
-     *
-     * @param array $shippingAddress
-     *
-     * @return $this
-     */
-    public function setShippingAddress($shippingAddress)
-    {
-        $this->shippingAddress = new AddressEntity($shippingAddress);
-
-        return $this;
-    }
-
-    /**
-     * Sets Shipping Option
-     *
-     * @param array $shippingOption
-     *
-     * @return $this
-     */
-    public function setShippingOption($shippingOption)
-    {
-        $this->shippingOption = new ShippingOptionEntity($shippingOption);
-
-        return $this;
-    }
-
-    /**
-     * Sets Items
-     *
-     * @param array|string $items
-     *
-     * @return $this
-     *
-     * @throws \Exception
-     */
-    public function setItems($items)
-    {
-        if (is_string($items)) {
-            $items = StringHelper::jsonDecode($items);
-        }
-
-        if ($items && is_array($items)) {
-            foreach ($items as $item) {
-                $this->items[] = new CartItemRetrieveEntity($item);
-            }
-        }
 
         return $this;
     }

@@ -1,20 +1,18 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
- * @category  MessageEntity
+ * @category  ResponseEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Payments\Http\ResponseEntity\Call;
 
-use Payever\Sdk\Core\Helper\DataHelper;
-use Payever\Sdk\Core\Helper\StringHelper;
 use Payever\Sdk\Core\Http\MessageEntity\CallEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\CartItemEntity;
 use Payever\Sdk\Payments\Http\MessageEntity\Payment\PaymentDataEntity;
@@ -80,8 +78,9 @@ use Payever\Sdk\Payments\Http\MessageEntity\Payment\PaymentDataEntity;
  * @method $this             setCustomerType(string $customerType)
  * @method $this             setOrganizationName(string $organizationName)
  * @method $this             setApiVersion(string $apiVersion)
+ * @method $this             setCart(array $cart)
+ * @method $this             setPaymentData(PaymentDataEntity|array|\stdClass $paymentData)
  *
- * @SuppressWarnings(PHPMD.StaticAccess)
  * @SuppressWarnings(PHPMD.TooManyFields)
  */
 class CreatePaymentCall extends CallEntity
@@ -177,43 +176,13 @@ class CreatePaymentCall extends CallEntity
     protected $apiVersion;
 
     /**
-     * Sets Cart
-     *
-     * @param array|string $cart
-     *
-     * @return $this
-     *
-     * @throws \Exception
+     * {@inheritdoc}
      */
-    public function setCart($cart)
+    protected function getFieldTypes(): array
     {
-        if (is_string($cart)) {
-            $cart = StringHelper::jsonDecode($cart);
-        }
-
-        if ($cart && is_array($cart)) {
-            foreach ($cart as $item) {
-                $this->cart[] = new CartItemEntity($item);
-            }
-        }
-
-        return $this;
-    }
-
-    /**
-     * Sets payment data
-     *
-     * @param PaymentDataEntity|array $paymentData
-     *
-     * @return $this
-     */
-    public function setPaymentData($paymentData)
-    {
-        $paymentData = DataHelper::getEntityInstance($paymentData, PaymentDataEntity::class);
-        if ($paymentData) {
-            $this->paymentData = $paymentData;
-        }
-
-        return $this;
+        return array_merge(parent::getFieldTypes(), [
+            'cart' => [CartItemEntity::class, []],
+            'paymentData' => PaymentDataEntity::class,
+        ]);
     }
 }

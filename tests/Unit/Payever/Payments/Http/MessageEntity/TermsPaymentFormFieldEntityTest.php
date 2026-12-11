@@ -23,4 +23,22 @@ class TermsPaymentFormFieldEntityTest extends AbstractMessageEntityTestCase
     {
         return new TermsPaymentFormFieldEntity();
     }
+
+    /**
+     * The getRequired() method returns the field's own flag, while getRequiredFields() returns the validation list.
+     */
+    public function testGetRequiredReturnsFieldFlag()
+    {
+        $field = new TermsPaymentFormFieldEntity(['field_name' => 'terms', 'required' => true]);
+
+        $this->assertTrue($field->getRequired());
+        $this->assertSame([], $field->getRequiredFields());
+        $this->assertTrue($field->isValid());
+    }
+
+    public function testGetRequiredFalseAndMissing()
+    {
+        $this->assertFalse((new TermsPaymentFormFieldEntity(['required' => false]))->getRequired());
+        $this->assertNull((new TermsPaymentFormFieldEntity())->getRequired());
+    }
 }

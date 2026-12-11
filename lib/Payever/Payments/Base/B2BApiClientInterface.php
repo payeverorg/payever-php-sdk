@@ -1,29 +1,32 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Base
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Payments\Base;
 
-use Payever\Sdk\Core\Base\CommonApiClientInterface;
+use Payever\Sdk\Core\Base\ApiClientInterface;
 use Payever\Sdk\Core\Base\ResponseInterface;
+use Payever\Sdk\Core\Exception\ApiException;
+use Payever\Sdk\Core\Exception\TransportException;
+use Payever\Sdk\Core\Exception\ValidationException;
 use Payever\Sdk\Payments\Http\RequestEntity\ClaimPaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\ClaimUploadPaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\CompanyCreditRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\CompanySearchRequest;
 
 /**
- * Interface represents payever Payments API Connector
+ * Interface represents payever B2B API Connector
  */
-interface B2BApiClientInterface extends CommonApiClientInterface
+interface B2BApiClientInterface extends ApiClientInterface
 {
     /**
      * Search company
@@ -33,8 +36,12 @@ interface B2BApiClientInterface extends CommonApiClientInterface
      * @param CompanySearchRequest $companySearchRequest
      *
      * @return ResponseInterface
+     *
+     * @throws ValidationException If the request misses required fields or has invalid data.
+     * @throws ApiException If the API answers with an error.
+     * @throws TransportException If no HTTP response was received.
      */
-    public function companySearchRequest(CompanySearchRequest $companySearchRequest);
+    public function companySearchRequest(CompanySearchRequest $companySearchRequest): ResponseInterface;
 
     /**
      * Get company credit
@@ -44,20 +51,31 @@ interface B2BApiClientInterface extends CommonApiClientInterface
      * @param CompanyCreditRequest $companyCreditRequest
      *
      * @return ResponseInterface
+     *
+     * @throws ValidationException If the request misses required fields or has invalid data.
+     * @throws ApiException If the API answers with an error.
+     * @throws TransportException If no HTTP response was received.
      */
-    public function companyCreditRequest(CompanyCreditRequest $companyCreditRequest);
+    public function companyCreditRequest(CompanyCreditRequest $companyCreditRequest): ResponseInterface;
 
     /**
      * Sends a request to settle payment
      *
      * @link https://docs.payever.org/api/payments/v3/b2b-services/settle-invoice Documentation
      *
-     * @param string $paymentId Payment ID
-     * @param null|string $uniqueIdentifier
+     * @param string      $paymentId Payment ID
+     * @param string|null $uniqueIdentifier Action Identifier
      *
      * @return ResponseInterface
+     *
+     * @throws \InvalidArgumentException If $paymentId is empty.
+     * @throws ApiException If the API answers with an error.
+     * @throws TransportException If no HTTP response was received.
      */
-    public function settlePaymentRequest($paymentId, $uniqueIdentifier = null);
+    public function settlePaymentRequest(
+        string $paymentId,
+        ?string $uniqueIdentifier = null
+    ): ResponseInterface;
 
     /**
      * Sends a request to invoice payment
@@ -65,12 +83,21 @@ interface B2BApiClientInterface extends CommonApiClientInterface
      * @link https://docs.payever.org/api/payments/v3/b2b-services/partial-settle-invoice Documentation
      *
      * @param string      $paymentId Payment ID
-     * @param float       $amount
+     * @param float|null  $amount
      * @param null|string $uniqueIdentifier
      *
      * @return ResponseInterface
+     *
+     * @throws ValidationException If the request misses required fields or has invalid data.
+     * @throws \InvalidArgumentException If $paymentId is empty.
+     * @throws ApiException If the API answers with an error.
+     * @throws TransportException If no HTTP response was received.
      */
-    public function invoicePaymentRequest($paymentId, $amount, $uniqueIdentifier = null);
+    public function invoicePaymentRequest(
+        string $paymentId,
+        ?float $amount = null,
+        ?string $uniqueIdentifier = null
+    ): ResponseInterface;
 
     /**
      * Sends a request to claim payment
@@ -81,8 +108,13 @@ interface B2BApiClientInterface extends CommonApiClientInterface
      * @param ClaimPaymentRequest $paymentRequest Specify the claim payment request.
      *
      * @return ResponseInterface
+     *
+     * @throws ValidationException If the request misses required fields or has invalid data.
+     * @throws \InvalidArgumentException If $paymentId is empty.
+     * @throws ApiException If the API answers with an error.
+     * @throws TransportException If no HTTP response was received.
      */
-    public function claimPaymentRequest($paymentId, ClaimPaymentRequest $paymentRequest);
+    public function claimPaymentRequest(string $paymentId, ClaimPaymentRequest $paymentRequest): ResponseInterface;
 
     /**
      * Sends a request to claim upload payment
@@ -93,6 +125,14 @@ interface B2BApiClientInterface extends CommonApiClientInterface
      * @param ClaimUploadPaymentRequest $paymentRequest Specify the claim payment request.
      *
      * @return ResponseInterface
+     *
+     * @throws ValidationException If the request misses required fields or has invalid data.
+     * @throws \InvalidArgumentException If $paymentId is empty.
+     * @throws ApiException If the API answers with an error.
+     * @throws TransportException If no HTTP response was received.
      */
-    public function claimUploadPaymentRequest($paymentId, ClaimUploadPaymentRequest $paymentRequest);
+    public function claimUploadPaymentRequest(
+        string $paymentId,
+        ClaimUploadPaymentRequest $paymentRequest
+    ): ResponseInterface;
 }

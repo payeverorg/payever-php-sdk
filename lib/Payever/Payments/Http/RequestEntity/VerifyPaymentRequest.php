@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  RequestEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -20,18 +20,20 @@ use Payever\Sdk\Payments\Http\MessageEntity\Payment\VerifyEntity;
 /**
  * This class represents Verify Payment Request Interface Entity
  *
- * @method integer       getCode()
- * @method bool          getVerified()
- * @method SellerEntity  getSeller()
- * @method VerifyEntity  getVerify()
- * @method array         getCustom()
- * @method $this         setCode(string $code)
- * @method $this         setVerified(bool $verified)
- * @method $this         setCustom(array $custom)
+ * @method int          getCode()
+ * @method bool|null    getVerified()
+ * @method SellerEntity getSeller()
+ * @method VerifyEntity getVerify()
+ * @method array        getCustom()
+ * @method $this        setCode(int $code)
+ * @method $this        setVerified(bool $verified)
+ * @method $this        setCustom(array $custom)
+ * @method $this        setSeller(SellerEntity|array|\stdClass $seller)
+ * @method $this        setVerify(VerifyEntity|array|\stdClass $verify)
  */
 class VerifyPaymentRequest extends RequestEntity
 {
-    /** @var integer $code */
+    /** @var int $code */
     protected $code;
 
     /** @var bool $verified */
@@ -47,54 +49,13 @@ class VerifyPaymentRequest extends RequestEntity
     protected $custom;
 
     /**
-     * Set Seller.
-     *
-     * @param SellerEntity|array|string $seller
-     *
-     * @return $this
+     * {@inheritdoc}
      */
-    public function setSeller($seller)
+    protected function getFieldTypes(): array
     {
-        if (!$seller) {
-            return $this;
-        }
-
-        if (is_string($seller)) {
-            $seller = json_decode($seller);
-        }
-
-        if (!is_array($seller) && !is_object($seller)) {
-            return $this;
-        }
-
-        $this->seller = new SellerEntity($seller);
-
-        return $this;
-    }
-
-    /**
-     * Set Verify.
-     *
-     * @param VerifyEntity|array|string $verify
-     *
-     * @return $this
-     */
-    public function setVerify($verify)
-    {
-        if (!$verify) {
-            return $this;
-        }
-
-        if (is_string($verify)) {
-            $verify = json_decode($verify);
-        }
-
-        if (!is_array($verify) && !is_object($verify)) {
-            return $this;
-        }
-
-        $this->verify = new VerifyEntity($verify);
-
-        return $this;
+        return [
+            'seller' => SellerEntity::class,
+            'verify' => VerifyEntity::class,
+        ];
     }
 }

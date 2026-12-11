@@ -1,12 +1,12 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  RequestEntity
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
@@ -30,88 +30,47 @@ use Payever\Sdk\Payments\Http\MessageEntity\Payment\VerifyEntity;
 /**
  * This class represents Create Payment RequestInterface Entity
  *
- * @method ChannelEntity             getChannel()
- * @method PurchaseEntity            getPurchase()
- * @method CustomerEntity            getCustomer()
- * @method CompanyEntity             getCompany()
- * @method CustomerAddressEntity     getBillingAddress()
- * @method CustomerAddressEntity     getShippingAddress()
- * @method ShippingOptionEntity      getShippingOption()
- * @method CartItemEntity[]          getCart()
- * @method SplitItemEntity[]         getSplits()
- * @method UrlsEntity                getUrls()
- * @method OptionsEntity             getOptions()
- * @method VerifyEntity              getVerify()
- * @method SellerEntity              getSeller()
- * @method string                    getReference()
- * @method string                    getReferenceExtra()
- * @method string|null               getPaymentVariantId()
- * @method string|null               getPaymentMethod()
- * @method array                     getPaymentMethods()
- * @method string                    getLocale()
- * @method string                    getXFrameHost()
- * @method string                    getPluginVersion()
- * @method string                    getClientIp()
- * @method \DateTime|null            getExpiresAt()
- * @method PaymentDataEntity|null    getPaymentData()
- * @method $this                     setReference(string $id)
- * @method $this                     setReferenceExtra(string $id)
- * @method $this                     setPaymentVariantId(string|null $variantId)
- * @method $this                     setPaymentMethod(string $paymentMethod)
- * @method $this                     setPaymentMethods(array $paymentMethods)
- * @method $this                     setLocale(string $locale)
- * @method $this                     setXFrameHost(string $host)
- * @method $this                     setPluginVersion(string $version)
- * @method $this                     setClientIp(string $ip)
- *
- * @SuppressWarnings(PHPMD.TooManyFields)
+ * @method ChannelEntity          getChannel()
+ * @method PurchaseEntity         getPurchase()
+ * @method CustomerEntity         getCustomer()
+ * @method CompanyEntity          getCompany()
+ * @method CustomerAddressEntity  getBillingAddress()
+ * @method CustomerAddressEntity  getShippingAddress()
+ * @method ShippingOptionEntity   getShippingOption()
+ * @method CartItemEntity[]       getCart()
+ * @method SplitItemEntity[]      getSplits()
+ * @method UrlsEntity             getUrls()
+ * @method OptionsEntity          getOptions()
+ * @method VerifyEntity           getVerify()
+ * @method SellerEntity           getSeller()
+ * @method string                 getReference()
+ * @method string                 getReferenceExtra()
+ * @method string|null            getVariantId()
+ * @method string|null            getPaymentMethod()
+ * @method array                  getPaymentMethods()
+ * @method string                 getLocale()
+ * @method string                 getXFrameHost()
+ * @method string                 getPluginVersion()
+ * @method string                 getClientIp()
+ * @method \DateTime|null         getExpiresAt()
+ * @method PaymentDataEntity|null getPaymentData()
+ * @method $this                  setReference(string $id)
+ * @method $this                  setReferenceExtra(string $id)
+ * @method $this                  setVariantId(string|null $variantId)
+ * @method $this                  setPaymentMethod(string $paymentMethod)
+ * @method $this                  setPaymentMethods(array $paymentMethods)
+ * @method $this                  setLocale(string $locale)
+ * @method $this                  setXFrameHost(string $host)
+ * @method $this                  setPluginVersion(string $version)
+ * @method $this                  setClientIp(string $ip)
  */
 class SubmitPaymentRequest extends CreatePaymentRequest
 {
-    /** @var PaymentDataEntity $paymentData */
-    protected $paymentData;
-
     /**
      * {@inheritdoc}
      */
-    public function isValid()
+    public function getRequiredFields(): array
     {
-        if (!$this->paymentData instanceof PaymentDataEntity) {
-            return false;
-        }
-
-        return parent::isValid();
-    }
-
-    /**
-     * Sets payment data
-     *
-     * @param PaymentDataEntity|array|string $paymentData
-     *
-     * @return $this
-     */
-    public function setPaymentData($paymentData)
-    {
-        if (!$paymentData) {
-            return $this;
-        }
-
-        if ($paymentData instanceof PaymentDataEntity) {
-            $this->paymentData = $paymentData;
-
-            return $this;
-        }
-
-        if (is_string($paymentData)) {
-            $paymentData = json_decode($paymentData, true);
-        }
-
-        if (!is_array($paymentData)) {
-            return $this;
-        }
-
-        $this->paymentData = new PaymentDataEntity($paymentData);
-
-        return $this;
+        return array_merge(parent::getRequiredFields(), ['payment_data']);
     }
 }

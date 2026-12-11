@@ -1,20 +1,21 @@
 <?php
 
 /**
- * PHP version 5.6 and 8
+ * PHP version 7.1 and later
  *
  * @category  Payments
  * @package   Payever\Payments
  * @author    payever GmbH <service@payever.de>
- * @copyright 2017-2025 payever GmbH
+ * @copyright 2017-2026 payever GmbH
  * @license   MIT <https://opensource.org/licenses/MIT>
  * @link      https://docs.payever.org/api/payments/v3/getting-started-v3
  */
 
 namespace Payever\Sdk\Payments;
 
+use Payever\Sdk\Core\ApiClient;
 use Payever\Sdk\Core\Base\OauthTokenInterface;
-use Payever\Sdk\Core\CommonApiClient;
+use Payever\Sdk\Core\Base\ResponseInterface;
 use Payever\Sdk\Core\Http\RequestBuilder;
 use Payever\Sdk\Payments\Base\B2BApiClientInterface;
 use Payever\Sdk\Payments\Http\RequestEntity\ClaimPaymentRequest;
@@ -22,7 +23,6 @@ use Payever\Sdk\Payments\Http\RequestEntity\ClaimUploadPaymentRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\CompanyCreditRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\CompanySearchRequest;
 use Payever\Sdk\Payments\Http\RequestEntity\InvoicePaymentRequest;
-use Payever\Sdk\Payments\Http\RequestEntity\SettlePaymentRequest;
 use Payever\Sdk\Payments\Http\ResponseEntity\CompanyCreditResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\CompanySearchResponse;
 use Payever\Sdk\Payments\Http\ResponseEntity\PaymentResponse;
@@ -32,220 +32,108 @@ use Payever\Sdk\Payments\Http\ResponseEntity\PaymentResponse;
  * The B2BApiClient class interacts with the payever API to perform B2B payment actions
  * This endpoint is available for Allianz Trade pay and BFS B2B BNPL
  */
-class B2BApiClient extends CommonApiClient implements B2BApiClientInterface
+class B2BApiClient extends ApiClient implements B2BApiClientInterface
 {
-    const SUB_URL_COMPANY_SEARCH = 'api/b2b/search';
-    const SUB_URL_COMPANY_SEARCH_CREDIT = 'api/b2b/search/credit';
-    const SUB_URL_SETTLE_PAYMENT = 'api/payment/settle/%s';
-    const SUB_URL_INVOICE_PAYMENT = 'api/payment/invoice/%s';
-    const SUB_URL_CLAIM_PAYMENT = 'api/payment/claim/%s';
-    const SUB_URL_CLAIM_UPLOAD_PAYMENT = 'api/payment/claim-upload/%s';
+    public const SUB_URL_COMPANY_SEARCH = 'api/b2b/search';
+    public const SUB_URL_COMPANY_SEARCH_CREDIT = 'api/b2b/search/credit';
+    public const SUB_URL_SETTLE_PAYMENT = 'api/payment/settle/{paymentId}';
+    public const SUB_URL_INVOICE_PAYMENT = 'api/payment/invoice/{paymentId}';
+    public const SUB_URL_CLAIM_PAYMENT = 'api/payment/claim/{paymentId}';
+    public const SUB_URL_CLAIM_UPLOAD_PAYMENT = 'api/payment/claim-upload/{paymentId}';
 
     /**
      * {@inheritdoc}
-     *
-     * @throws \Exception
      */
-    public function companySearchRequest(CompanySearchRequest $companySearchRequest)
+    public function companySearchRequest(CompanySearchRequest $companySearchRequest): ResponseInterface
     {
-        $this->configuration->assertLoaded();
-
-        $request = RequestBuilder::post($this->getCompanySearchURL())
-            ->addRawHeader(
-                $this->getToken(OauthTokenInterface::SCOPE_CREATE_PAYMENT)->getAuthorizationString()
-            )
-            ->contentTypeIsJson()
+        $request = RequestBuilder::post()
+            ->setUrl($this->url(self::SUB_URL_COMPANY_SEARCH))
+            ->setContentTypeJson()
             ->setRequestEntity($companySearchRequest)
             ->setResponseEntity(new CompanySearchResponse())
             ->build();
 
-        return $this->executeRequest($request, OauthTokenInterface::SCOPE_CREATE_PAYMENT);
+        return $this->send($request, OauthTokenInterface::SCOPE_CREATE_PAYMENT);
     }
 
     /**
      * {@inheritdoc}
-     *
-     * @throws \Exception
      */
-    public function companyCreditRequest(CompanyCreditRequest $companyCreditRequest)
+    public function companyCreditRequest(CompanyCreditRequest $companyCreditRequest): ResponseInterface
     {
-        $this->configuration->assertLoaded();
-
-        $request = RequestBuilder::post($this->getCompanySearchCreditURL())
-            ->addRawHeader(
-                $this->getToken(OauthTokenInterface::SCOPE_CREATE_PAYMENT)->getAuthorizationString()
-            )
-            ->contentTypeIsJson()
+        $request = RequestBuilder::post()
+            ->setUrl($this->url(self::SUB_URL_COMPANY_SEARCH_CREDIT))
+            ->setContentTypeJson()
             ->setRequestEntity($companyCreditRequest)
             ->setResponseEntity(new CompanyCreditResponse())
             ->build();
 
-        return $this->executeRequest($request, OauthTokenInterface::SCOPE_CREATE_PAYMENT);
+        return $this->send($request, OauthTokenInterface::SCOPE_CREATE_PAYMENT);
     }
 
     /**
      * {@inheritdoc}
-     *
-     * @throws \Exception
      */
-    public function settlePaymentRequest($paymentId, $uniqueIdentifier = null)
+    public function settlePaymentRequest(string $paymentId, ?string $uniqueIdentifier = null): ResponseInterface
     {
-        $this->configuration->assertLoaded();
-
-        $request = RequestBuilder::post($this->getSettlePaymentURL($paymentId))
-            ->addRawHeader(
-                $this->getToken(OauthTokenInterface::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
-            )
-            ->contentTypeIsJson()
-            ->setRequestEntity(new SettlePaymentRequest())
+        $request = RequestBuilder::post()
+            ->setUrl($this->url(self::SUB_URL_SETTLE_PAYMENT, $paymentId))
+            ->setContentTypeJson()
             ->setResponseEntity(new PaymentResponse())
             ->addIdempotencyHeader($uniqueIdentifier)
             ->build();
 
-        return $this->executeRequest($request);
+        return $this->send($request, OauthTokenInterface::SCOPE_PAYMENT_ACTIONS);
     }
 
     /**
      * {@inheritdoc}
-     *
-     * @throws \Exception
      */
-    public function invoicePaymentRequest($paymentId, $amount, $uniqueIdentifier = null)
-    {
-        $this->configuration->assertLoaded();
-
-        $params = ['amount' => $amount];
-        $request = RequestBuilder::post($this->getInvoicePaymentURL($paymentId))
-            ->setParams($params)
-            ->addRawHeader(
-                $this->getToken(OauthTokenInterface::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
-            )
-            ->contentTypeIsJson()
-            ->setRequestEntity(new InvoicePaymentRequest())
+    public function invoicePaymentRequest(
+        string $paymentId,
+        ?float $amount = null,
+        ?string $uniqueIdentifier = null
+    ): ResponseInterface {
+        $request = RequestBuilder::post()
+            ->setUrl($this->url(self::SUB_URL_INVOICE_PAYMENT, $paymentId))
+            ->setContentTypeJson()
+            ->setRequestEntity(new InvoicePaymentRequest(['amount' => $amount]))
             ->setResponseEntity(new PaymentResponse())
             ->addIdempotencyHeader($uniqueIdentifier)
             ->build();
 
-        return $this->executeRequest($request);
+        return $this->send($request, OauthTokenInterface::SCOPE_PAYMENT_ACTIONS);
     }
 
     /**
      * {@inheritdoc}
-     *
-     * @throws \Exception
      */
-    public function claimPaymentRequest($paymentId, ClaimPaymentRequest $paymentRequest)
+    public function claimPaymentRequest(string $paymentId, ClaimPaymentRequest $paymentRequest): ResponseInterface
     {
-        $this->configuration->assertLoaded();
-
-        $request = RequestBuilder::post($this->getClaimPaymentURL($paymentId))
-            ->addRawHeader(
-                $this->getToken(OauthTokenInterface::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
-            )
-            ->contentTypeIsJson()
+        $request = RequestBuilder::post()
+            ->setUrl($this->url(self::SUB_URL_CLAIM_PAYMENT, $paymentId))
+            ->setContentTypeJson()
             ->setRequestEntity($paymentRequest)
             ->setResponseEntity(new PaymentResponse())
             ->build();
 
-        return $this->executeRequest($request);
+        return $this->send($request, OauthTokenInterface::SCOPE_PAYMENT_ACTIONS);
     }
 
     /**
      * {@inheritdoc}
-     *
-     * @throws \Exception
      */
-    public function claimUploadPaymentRequest($paymentId, ClaimUploadPaymentRequest $paymentRequest)
-    {
-        $this->configuration->assertLoaded();
-
-        $request = RequestBuilder::post($this->getClaimUploadPaymentURL($paymentId))
-            ->addRawHeader(
-                $this->getToken(OauthTokenInterface::SCOPE_PAYMENT_ACTIONS)->getAuthorizationString()
-            )
-            ->contentTypeIsJson()
+    public function claimUploadPaymentRequest(
+        string $paymentId,
+        ClaimUploadPaymentRequest $paymentRequest
+    ): ResponseInterface {
+        $request = RequestBuilder::post()
+            ->setUrl($this->url(self::SUB_URL_CLAIM_UPLOAD_PAYMENT, $paymentId))
+            ->setContentTypeJson()
             ->setRequestEntity($paymentRequest)
             ->setResponseEntity(new PaymentResponse())
             ->build();
 
-        return $this->executeRequest($request);
-    }
-
-    /**
-     * Returns URL for B2B Company Search
-     *
-     * @return string
-     */
-    protected function getCompanySearchURL()
-    {
-        return $this->getBaseUrl() . self::SUB_URL_COMPANY_SEARCH;
-    }
-
-    /**
-     * Returns URL for B2B Company Search Credit
-     *
-     * @return string
-     */
-    protected function getCompanySearchCreditURL()
-    {
-        return $this->getBaseUrl() . self::SUB_URL_COMPANY_SEARCH_CREDIT;
-    }
-
-    /**
-     * Returns URL for Settle Payment path
-     *
-     * @param string $paymentId
-     *
-     * @return string
-     */
-    protected function getSettlePaymentURL($paymentId)
-    {
-        return $this->getBaseUrl() . sprintf(self::SUB_URL_SETTLE_PAYMENT, $paymentId);
-    }
-
-    /**
-     * Returns URL for Invoice Payment path
-     *
-     * @param string $paymentId
-     *
-     * @return string
-     */
-    protected function getInvoicePaymentURL($paymentId)
-    {
-        return $this->getBaseUrl() . sprintf(self::SUB_URL_INVOICE_PAYMENT, $paymentId);
-    }
-
-    /**
-     * Returns URL for Claim Payment path
-     *
-     * @param string $paymentId
-     *
-     * @return string
-     */
-    protected function getClaimPaymentURL($paymentId)
-    {
-        return $this->getBaseUrl() . sprintf(self::SUB_URL_CLAIM_PAYMENT, $paymentId);
-    }
-
-    /**
-     * Returns URL for Claim Upload Payment path
-     *
-     * @param string $paymentId
-     *
-     * @return string
-     */
-    protected function getClaimUploadPaymentURL($paymentId)
-    {
-        return $this->getBaseUrl() . sprintf(self::SUB_URL_CLAIM_UPLOAD_PAYMENT, $paymentId);
-    }
-
-    /**
-     * Returns Base URL to payever Payments API
-     *
-     * @return string
-     */
-    public function getBaseUrl()
-    {
-        return $this->getBaseEntrypoint();
+        return $this->send($request, OauthTokenInterface::SCOPE_PAYMENT_ACTIONS);
     }
 }
