@@ -1,44 +1,28 @@
 {
-   "autoload" : {
-      "classmap" : [
-         "lib"
-      ]
-   },
-   "autoload-dev" : {
-      "classmap" : [
-         "lib",
-         "tests"
-      ],
-      "psr-4" : {
-         "Payever\\Tests\\" : "tests/"
-      }
-   },
-   "description" : "PHP SDK for payever payments",
-   "homepage" : "https://github.com/payeverorg/payever-php-sdk",
-   "keywords" : [
-      "payments",
-      "payever",
-      "e-commerce"
-   ],
-   "license" : "MIT",
-   "minimum-stability" : "stable",
-   "name" : "payeverorg/payever-php-sdk",
-   "require" : {
-      "ext-curl" : "*",
-      "ext-json" : "*",
-      "php" : ">=7.1.0"
-   },
-   "require-dev" : {
-      "beberlei/assert" : "^3.3",
-      "friendsofphp/php-cs-fixer" : "^2.18",
-      "phpmd/phpmd" : "^2.9",
-      "phpunit/phpunit" : "^7.5",
-      "squizlabs/php_codesniffer" : "^3.5"
-   },
-   "suggest" : {
-      "ext-pdo" : "If you want to use MySQLLock",
-      "psr/log" : "Required at runtime (^1.1 || ^2.0 || ^3.0)"
-   },
-   "type" : "library",
-   "version" : "1.0.0"
+  "name": "payeverorg/payever-php-sdk",
+  "type": "library",
+  "description": "PHP SDK for payever payments",
+  "keywords": [
+    "payments",
+    "payever",
+    "e-commerce"
+  ],
+  "homepage": "https://github.com/payeverorg/payever-php-sdk",
+  "license": "MIT",
+  "minimum-stability": "stable",
+  "version": "1.1.0",
+  "require": {
+    "php": ">=7.1.0",
+    "ext-json": "*",
+    "ext-curl": "*"
+  },
+  "autoload": {
+    "classmap": [
+      "lib"
+    ]
+  },
+  "suggest": {
+    "ext-pdo": "If you want to use MySQLLock",
+    "psr/log": "Required at runtime (^1.1 || ^2.0 || ^3.0)"
+  }
 }

@@ -62,6 +62,7 @@ interface ActionDeciderInterface
      *
      * @return bool
      *
+     * @throws \InvalidArgumentException If the payment ID or the action is empty.
      * @throws \UnexpectedValueException If the API response has no transaction.
      * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
@@ -102,6 +103,7 @@ interface ActionDeciderInterface
      *
      * @return bool
      *
+     * @throws \InvalidArgumentException If the action is empty.
      * @throws ActionNotAllowedException If $throwException is true and the action is not allowed.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag)

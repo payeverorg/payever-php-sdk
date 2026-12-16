@@ -67,13 +67,18 @@ final class RequestEncoder
     {
         $url = (string) $request->getUrl();
 
-        if ($request->getMethod() !== Request::METHOD_GET || !$request->toArray()) {
+        if ($request->getMethod() !== Request::METHOD_GET) {
+            return $url;
+        }
+
+        $params = $request->toArray();
+        if (!$params) {
             return $url;
         }
 
         $paramChar = strpos($url, '?') === false ? '?' : '&';
 
-        return $url . $paramChar . http_build_query($request->toArray());
+        return $url . $paramChar . http_build_query($params);
     }
 
     /**

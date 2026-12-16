@@ -153,6 +153,14 @@ abstract class MessageEntity implements MessageEntityInterface
     /**
      * {@inheritdoc}
      */
+    public function isEmpty(): bool
+    {
+        return !$this->toArray();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
     public function isValid(): bool
     {
         return EntityValidator::isValid($this);

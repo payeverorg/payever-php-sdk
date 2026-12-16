@@ -30,8 +30,7 @@ try {
     /** @var ListPaymentsResponse $listPaymentsResponseEntity */
     $listPaymentsResponseEntity = $listPaymentsResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($listPaymentsResponseEntity->getResult());
+    echo json_encode($listPaymentsResponseEntity->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

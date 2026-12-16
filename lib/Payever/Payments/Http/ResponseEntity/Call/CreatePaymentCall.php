@@ -78,7 +78,7 @@ use Payever\Sdk\Payments\Http\MessageEntity\Payment\PaymentDataEntity;
  * @method $this             setCustomerType(string $customerType)
  * @method $this             setOrganizationName(string $organizationName)
  * @method $this             setApiVersion(string $apiVersion)
- * @method $this             setCart(array $cart)
+ * @method $this             setCart(CartItemEntity[]|array|null $cart)
  * @method $this             setPaymentData(PaymentDataEntity|array|\stdClass $paymentData)
  *
  * @SuppressWarnings(PHPMD.TooManyFields)

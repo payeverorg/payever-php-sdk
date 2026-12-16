@@ -15,16 +15,14 @@ try {
     $paymentsApiClient = new PaymentsApiClient($connection);
 
     $paymentId = '--PAYMENT-ID--';
-    $totalAmount = 500;
 
-    /* Send refund request. */
-    $refundResponse = $paymentsApiClient->refundPaymentRequest($paymentId, $totalAmount);
+    /* Send refund request. Without an amount, the whole amount is refunded. */
+    $refundResponse = $paymentsApiClient->refundPaymentRequest($paymentId);
 
     /** @var PaymentResponse $refundResponseEntity */
     $refundResponseEntity = $refundResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($refundResponseEntity->getResult());
+    echo json_encode($refundResponseEntity->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

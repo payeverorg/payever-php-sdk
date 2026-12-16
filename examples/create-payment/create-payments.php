@@ -124,8 +124,7 @@ try {
     /** @var CreatePaymentResponse $createPaymentResponseEntity */
     $createPaymentResponseEntity = $createPaymentResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printText('Checkout link: ' . $createPaymentResponseEntity->getRedirectUrl());
+    echo 'Checkout link: ' . $createPaymentResponseEntity->getRedirectUrl() . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

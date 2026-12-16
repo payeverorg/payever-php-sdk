@@ -30,8 +30,7 @@ try {
     /** @var CompanyCreditResponse $companyCreditResponseEntity */
     $companyCreditResponseEntity = $companyCreditResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($companyCreditResponseEntity);
+    echo json_encode($companyCreditResponseEntity->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

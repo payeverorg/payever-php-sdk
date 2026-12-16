@@ -37,6 +37,8 @@ use Payever\Sdk\Payments\Http\MessageEntity\PaymentOptionTranslationEntity;
  * @method bool|null                        getIsSubmitMethod()
  * @method bool|null                        getIsB2bMethod()
  * @method bool|null                        getIsEcoMethod()
+ * @method bool|null                        getIsB2bSearch()
+ * @method string|null                      getCustomerType()
  * @method string                           getBusinessType()
  * @method array                            getMerchantAllowedCountries()
  * @method string                           getInstructionText()
@@ -67,6 +69,8 @@ use Payever\Sdk\Payments\Http\MessageEntity\PaymentOptionTranslationEntity;
  * @method $this                            setIsSubmitMethod(bool $value)
  * @method $this                            setIsB2bMethod(bool $value)
  * @method $this                            setIsEcoMethod(bool $isEcoMethod)
+ * @method $this                            setIsB2bSearch(bool $isB2bSearch)
+ * @method $this                            setCustomerType(string $customerType)
  * @method $this                            setBusinessType(string $businessType)
  * @method $this                            setMerchantAllowedCountries(array $merchantAllowedCountries)
  * @method $this                            setInstructionText(string $instructionText)
@@ -83,7 +87,7 @@ use Payever\Sdk\Payments\Http\MessageEntity\PaymentOptionTranslationEntity;
  * @method $this                            setAcceptFee(bool|string $acceptFee)
  * @method $this                            setShippingAddressAllowed(bool|string $shippingAddressAllowed)
  * @method $this                            setShippingAddressEquality(bool|string $shippingAddressEquality)
- * @method $this                            setTranslations(array|object $translations)
+ * @method $this                            setTranslations(PaymentOptionTranslationEntity[]|array|null $translations)
  * @method $this                            setOptions(PaymentOptionOptionsEntity|array|object|null $options)
  *
  * @SuppressWarnings(PHPMD.LongVariable)
@@ -136,6 +140,12 @@ class ListPaymentOptionsResult extends ResultEntity
 
     /** @var bool $isEcoMethod */
     protected $isEcoMethod;
+
+    /** @var bool|null $isB2bSearch */
+    protected $isB2bSearch;
+
+    /** @var string|null $customerType b2b or b2c, sent only for some methods */
+    protected $customerType;
 
     /** @var string $businessType */
     protected $businessType;

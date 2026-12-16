@@ -22,9 +22,8 @@ try {
     /** @var RiskPaymentResponse $riskPaymentResponseEntity */
     $riskPaymentResponseEntity = $riskPaymentResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printText('Risk org id: ' . $riskPaymentResponseEntity->getResult()->getRiskOrgId());
-    ResultPrinter::printText('Risk session id: ' . $riskPaymentResponseEntity->getResult()->getRiskSessionId());
+    echo 'Risk org id: ' . $riskPaymentResponseEntity->getResult()->getRiskOrgId() . PHP_EOL;
+    echo 'Risk session id: ' . $riskPaymentResponseEntity->getResult()->getRiskSessionId() . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

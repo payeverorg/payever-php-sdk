@@ -23,7 +23,7 @@ use Payever\Sdk\Payments\Http\MessageEntity\Settlement\FilterEntity;
  * @method FilterEntity  getFilter()
  * @method string        getFormat()
  * @method self          setFormat(string $format)
- * @method $this         setFields(array $fields)
+ * @method $this         setFields(FieldEntity[]|array|null $fields)
  * @method $this         setFilter(FilterEntity|array|\stdClass $filter)
  */
 class CreateSettlementReportRequest extends RequestEntity

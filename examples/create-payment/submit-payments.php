@@ -130,9 +130,8 @@ try {
     /** @var SubmitPaymentResponse $submitPaymentResponseEntity */
     $submitPaymentResponseEntity = $submitPaymentResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printText('Payment id: ' . $submitPaymentResponseEntity->getResult()->getId());
-    ResultPrinter::printText('Payment status: ' . $submitPaymentResponseEntity->getResult()->getStatus());
+    echo 'Payment id: ' . $submitPaymentResponseEntity->getResult()->getId() . PHP_EOL;
+    echo 'Payment status: ' . $submitPaymentResponseEntity->getResult()->getStatus() . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

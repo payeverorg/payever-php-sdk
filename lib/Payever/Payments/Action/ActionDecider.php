@@ -349,7 +349,7 @@ class ActionDecider implements ActionDeciderInterface
 
         // An empty result when the response has no transaction
         $transaction = $getTransactionEntity->getResult();
-        if (!$transaction->toArray()) {
+        if ($transaction->isEmpty()) {
             throw new UnexpectedValueException(
                 sprintf('Transaction "%s" was not found in the API response', $paymentId)
             );

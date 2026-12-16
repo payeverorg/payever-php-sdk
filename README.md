@@ -137,22 +137,22 @@ and pass it to the connection:
 use Payever\Sdk\Core\Base\TokenStorageInterface;
 use Payever\Sdk\Core\Connection;
 
-class OptionTokenStorage implements TokenStorageInterface
+class DbTokenStorage implements TokenStorageInterface
 {
     public function load(): array
     {
-        $tokenData = get_option('payever_oauth_tokens', []);
+        $tokenData = Db::getTokens();
 
         return is_array($tokenData) ? $tokenData : [];
     }
 
     public function save(array $tokenData): void
     {
-        update_option('payever_oauth_tokens', $tokenData);
+        Db::saveTokens($tokenData);
     }
 }
 
-$connection = new Connection($clientConfiguration, new OptionTokenStorage());
+$connection = new Connection($clientConfiguration, new DbTokenStorage());
 ```
 
 `load()` runs on every token read: keep it cheap and always return the data saved last, without caching it in the object.

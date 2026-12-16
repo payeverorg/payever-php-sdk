@@ -20,9 +20,10 @@ final class LogHelper
 {
     public const MASK = '*******';
 
-    /** Keys whose values are masked, compared in lowercase. */
+    /** Keys whose values are masked, compared in lowercase without underscores, so camelCase keys match too. */
     public const SENSITIVE_KEYS = [
         'access_token',
+        'apm_secret',
         'authorization',
         'client_secret',
         'refresh_token',
@@ -30,10 +31,13 @@ final class LogHelper
         'token',
     ];
 
+    /** Sensitive names in strings, in snake_case or camelCase. */
+    private const SENSITIVE_NAMES = '(?:token|access_?token|refresh_?token|reuse_?token|client_?secret|apm_?secret)';
+
     /** Patterns of sensitive values inside strings, e.g. URLs, response bodies and header lines. */
     public const STRING_PATTERNS = [
-        '/([?&](?:token|access_token|refresh_token|reuse_token|client_secret)=)[^&\s"\']+/i',
-        '/("(?:token|access_token|refresh_token|reuse_token|client_secret)"\s*:\s*")[^"]+/i',
+        '/([?&]' . self::SENSITIVE_NAMES . '=)[^&\s"\']+/i',
+        '/("' . self::SENSITIVE_NAMES . '"\s*:\s*")[^"]+/i',
         '/(Bearer\s+)[A-Za-z0-9._~+\/=-]+/i',
     ];
 
@@ -102,6 +106,6 @@ final class LogHelper
      */
     private static function isSensitiveKey(string $key): bool
     {
-        return in_array(strtolower($key), self::SENSITIVE_KEYS, true);
+        return in_array(str_replace('_', '', strtolower($key)), str_replace('_', '', self::SENSITIVE_KEYS), true);
     }
 }

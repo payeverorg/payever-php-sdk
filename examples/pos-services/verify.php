@@ -41,8 +41,7 @@ try {
     /** @var PaymentResponse $verifyResponseEntity */
     $verifyResponseEntity = $verifyResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($verifyResponseEntity->getResult());
+    echo json_encode($verifyResponseEntity->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

@@ -22,7 +22,7 @@ use Payever\Sdk\Payments\Http\ResponseEntity\Result\CompanySearchResult;
 /**
  * This class represents CompanySearch ResponseInterface Entity
  *
- * @method CompanySearchResult|CompanySearchResult[]|null getResult()
+ * @method CompanySearchResult|CompanySearchResult[] getResult()
  *
  * @SuppressWarnings(PHPMD.StaticAccess)
  */
@@ -45,7 +45,6 @@ class CompanySearchResponse extends ResponseEntity
      */
     protected function getFieldTypes(): array
     {
-        // setResult() converts the result itself, as it is a list or one company
         return ['call' => CallEntity::class];
     }
 
@@ -65,7 +64,8 @@ class CompanySearchResponse extends ResponseEntity
             return $this;
         }
 
-        $this->result = DataHelper::getEntityInstance($result, CompanySearchResult::class);
+        $this->result = DataHelper::getEntityInstance($result, CompanySearchResult::class)
+            ?? new CompanySearchResult();
 
         return $this;
     }

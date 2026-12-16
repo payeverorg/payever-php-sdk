@@ -23,8 +23,7 @@ try {
     /** @var PaymentResponse $cancelResponseEntity */
     $cancelResponseEntity = $cancelResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($cancelResponseEntity->getResult());
+    echo json_encode($cancelResponseEntity->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

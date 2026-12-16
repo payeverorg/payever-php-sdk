@@ -26,9 +26,8 @@ try {
     /** @var SubscriptionResult $subscription */
     $subscription = $retrieveResponseEntity->getResult();
 
-    ResultPrinter::printText('Subscription status: ' . $subscription->getStatus());
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($subscription);
+    echo 'Subscription status: ' . $subscription->getStatus() . PHP_EOL;
+    echo json_encode($subscription->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

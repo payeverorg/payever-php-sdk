@@ -30,7 +30,7 @@ use Payever\Sdk\Payments\Http\MessageEntity\PaymentSettingsLanguagesEntity;
  * @method bool|null                        getTestingMode()
  * @method $this                            setTestingMode(bool $testingMode)
  * @method PaymentSettingsAddressEntity      getCompanyAddress()
- * @method $this                            setLanguages(array $languages)
+ * @method $this                            setLanguages(PaymentSettingsLanguagesEntity[]|array|null $languages)
  * @method $this                            setCompanyAddress(PaymentSettingsAddressEntity|array $companyAddress)
  */
 class PaymentSettingsResponse extends ResponseEntity

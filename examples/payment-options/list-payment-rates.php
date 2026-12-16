@@ -24,8 +24,7 @@ try {
     /** @var ListPaymentRatesResponse $paymentRatesResponseEntity */
     $paymentRatesResponseEntity = $paymentRatesResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($paymentRatesResponseEntity->getResult());
+    echo json_encode($paymentRatesResponseEntity->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

@@ -30,9 +30,7 @@ try {
     /** @var TermsPaymentResponse $termsPaymentResponseEntity */
     $termsPaymentResponseEntity = $termsPaymentResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printText('Legal text: ' . $termsPaymentResponseEntity->getResult()->getLegalText());
-    ResultPrinter::printResultEntity($termsPaymentResponseEntity->getResult()->getForm());
+    echo json_encode($termsPaymentResponseEntity->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

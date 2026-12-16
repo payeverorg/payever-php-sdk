@@ -22,7 +22,7 @@ use Payever\Sdk\Payments\Http\MessageEntity\TermsPaymentFormFieldEntity;
  * @method string                        getLegalText()
  * @method TermsPaymentFormFieldEntity[] getForm()
  * @method $this                         setLegalText(string $riskOrgId)
- * @method $this                         setForm(array|object $form)
+ * @method $this                         setForm(TermsPaymentFormFieldEntity[]|array|null $form)
  */
 class TermsPaymentResult extends ResultEntity
 {

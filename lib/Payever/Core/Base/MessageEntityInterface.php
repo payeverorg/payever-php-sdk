@@ -49,6 +49,13 @@ interface MessageEntityInterface
     public function toArray(): array;
 
     /**
+     * Checks that the entity has no data, as toArray() serializes it: no field is set.
+     *
+     * @return bool
+     */
+    public function isEmpty(): bool;
+
+    /**
      * Returns the fields that must be set for isValid(), named as in the API.
      *
      * @return string[]

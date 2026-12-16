@@ -29,8 +29,7 @@ try {
     /** @var PaymentResponse $claimUploadResponseEntity */
     $claimUploadResponseEntity = $claimUploadResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($claimUploadResponseEntity->getResult());
+    echo json_encode($claimUploadResponseEntity->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

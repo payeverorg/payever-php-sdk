@@ -15,13 +15,12 @@ try {
     $paymentsApiClient = new PaymentsApiClient($connection);
 
     /* Get the all payment options. */
-    $paymentOptionsResponse = $paymentsApiClient->listPaymentOptionsWithVariantsRequest();
+    $paymentOptionsResponse = $paymentsApiClient->listPaymentOptionsRequest();
 
     /** @var ListPaymentOptionsResponse $paymentOptionsResponseEntity */
     $paymentOptionsResponseEntity = $paymentOptionsResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($paymentOptionsResponseEntity->getResult());
+    echo json_encode($paymentOptionsResponseEntity->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

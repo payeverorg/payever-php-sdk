@@ -22,8 +22,7 @@ try {
     /** @var RetrievePaymentResponse $paymentDetailsResponseEntity */
     $paymentDetailsResponseEntity = $paymentDetailsResponse->getResponseEntity();
 
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($paymentDetailsResponseEntity->getResult());
+    echo json_encode($paymentDetailsResponseEntity->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

@@ -30,9 +30,8 @@ try {
     /** @var ListSubscriptionsResponse $listResponseEntity */
     $listResponseEntity = $listResponse->getResponseEntity();
 
-    ResultPrinter::printText('Total: ' . $listResponseEntity->getTotal());
-    ResultPrinter::printText('API call result:');
-    ResultPrinter::printResultEntity($listResponseEntity->getResult());
+    echo 'Total: ' . $listResponseEntity->getTotal() . PHP_EOL;
+    echo json_encode($listResponseEntity->toArray(), JSON_PRETTY_PRINT) . PHP_EOL;
 } catch (\Exception $e) {
-    ResultPrinter::printError('API call failed: ' . $e->getMessage());
+    echo 'API call failed: ' . $e->getMessage() . PHP_EOL;
 }

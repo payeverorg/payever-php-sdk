@@ -51,7 +51,7 @@ interface ConnectionInterface
      * @return ResponseInterface
      *
      * @throws ConfigurationException If $scope is given and client ID, client secret or business UUID is not set.
-     * @throws ApiException If the API answers with an HTTP error status or a failed response entity.
+     * @throws ApiException If the API answers with an HTTP error status, an error in the body or no valid JSON.
      * @throws TransportException If no HTTP response was received.
      * @throws \Exception
      */
